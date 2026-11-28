@@ -59,6 +59,11 @@ KEY_RESULT_TABLES = [
     "results/u3_bilevel_aux/tables/r3_bilevel_contrasts.csv",
     "results/u3_bilevel_aux/tables/exp6b_bilevel_gates.csv",
     "results/u3_bilevel_aux/tables/exp6b_bilevel_contrasts.csv",
+    "results/forensic_audit/tables/exp3b_dual_eq_forensics.csv",
+    "results/forensic_audit/tables/exp6_same_ckpt_mask_contrasts.csv",
+    "results/forensic_audit/tables/u4_recovery_contrasts.csv",
+    "results/u3b_maml_vs_incontext/tables/r3_maml_contrasts.csv",
+    "results/u3b_maml_vs_incontext/tables/semantic_maml_contrasts.csv",
 ]
 
 

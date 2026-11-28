@@ -29,6 +29,8 @@
 | `TASK-018` | Codex CLI | `experiment_worker` | `REVIEWED` | `handoff/tasks/TASK-018_exp3b_d031_n10_impl.md` | `src/mamrl/study_exp3b_d031_n10.py`, `configs/exp3b_d031_n10.json`, `tests/test_exp3b_d031_n10.py`, `handoff/reports/TASK-018_exp3b_d031_n10_impl.md` | `handoff/reports/TASK-018_exp3b_d031_n10_impl.md` |
 | `TASK-019` | Codex CLI | `experiment_worker` | `REVIEWED` | `handoff/tasks/TASK-019_u3_bilevel_aux_impl.md` | `src/mamrl/study_u3_bilevel_aux.py`, `configs/u3_bilevel_aux.json`, `tests/test_u3_bilevel_aux.py`, `handoff/reports/TASK-019_u3_bilevel_aux_impl.md` | `handoff/reports/TASK-019_u3_bilevel_aux_impl.md` |
 | `TASK-020` | Codex CLI | `experiment_worker` | `REVIEWED` | `handoff/tasks/TASK-020_complete_u3_bilevel_runner.md` | `src/mamrl/study_u3_bilevel_aux.py`, `configs/u3_bilevel_aux.json`, `tests/test_u3_bilevel_aux.py`, `handoff/reports/TASK-020_complete_u3_bilevel_runner.md` | `handoff/reports/TASK-020_complete_u3_bilevel_runner.md` |
+| `TASK-021` | Codex CLI | `experiment_worker` | `REVIEWED` | `handoff/tasks/TASK-021_forensic_audit_impl.md` | `src/mamrl/study_forensic_audit.py`, `configs/forensic_audit.json`, `tests/test_forensic_audit.py`, `handoff/reports/TASK-021_forensic_audit_impl.md` | `handoff/reports/TASK-021_forensic_audit_impl.md` |
+| `TASK-022` | Codex CLI | `experiment_worker` | `REVIEWED` | `handoff/tasks/TASK-022_u3b_maml_impl.md` | `src/mamrl/study_u3b_maml_vs_incontext.py`, `configs/u3b_maml_vs_incontext.json`, `tests/test_u3b_maml_vs_incontext.py`, `handoff/reports/TASK-022_u3b_maml_impl.md` | `handoff/reports/TASK-022_u3b_maml_impl.md` |
 
 ## Lead-Owned Protected Paths (Never Modified by Collaborators)
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/SPEC.md`, `PROGRESS.md`, `handoff/BOARD.md`

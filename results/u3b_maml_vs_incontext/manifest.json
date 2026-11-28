@@ -1,0 +1,174 @@
+{
+  "config": {
+    "study_id": "u3b_maml_vs_incontext",
+    "output_dir": "runs/u3b_maml_vs_incontext",
+    "results_dir": "results/u3b_maml_vs_incontext",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "workers": 5,
+    "horizon": 24,
+    "hidden_dim": 64,
+    "iterations": {
+      "r3_noise_shift": 240,
+      "semantic_fewshot": 200
+    },
+    "meta_batch_tasks": 4,
+    "support_episodes": 8,
+    "query_episodes": 8,
+    "replay_capacity": 256,
+    "warmup_iters": 10,
+    "eps_start": 0.85,
+    "eps_end": 0.05,
+    "inner_steps": 2,
+    "eval_inner_steps": 2,
+    "inner_lr": 0.01,
+    "outer_lr": 0.003,
+    "max_inner_grad_norm": 5.0,
+    "lambda_y": 1.5,
+    "lambda_r": 1.0,
+    "gamma": 1.0,
+    "tau": 0.05,
+    "train_noise_values": [
+      0.0,
+      0.15,
+      0.3,
+      0.45
+    ],
+    "eval_noise_values": [
+      0.0,
+      0.3,
+      0.6,
+      0.75
+    ],
+    "k_shots": [
+      0,
+      1,
+      2,
+      4,
+      8
+    ],
+    "eval_adapt_eps": 0.1,
+    "eval_task_instances": 16,
+    "eval_query_episodes": 16,
+    "eval_seed_base": 890000,
+    "diagnostic_every": 10,
+    "n_bootstrap": 10000,
+    "bootstrap_seed": 88001,
+    "delta_return": 0.3
+  },
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "timestamp_utc": "2026-11-28T14:39:32.832369+00:00",
+  "python": "3.14.4",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.5.4",
+  "git_commit": "402d2eb",
+  "source_sha256": "caee9e2b2786cd7bb4029581ea9b3d7cb48552c1f8ec806df7021cecd5403789",
+  "contract_sha256": "4c88ee12e8a44ba0e7d0ce2a7ab4867f44107776fea2371720032d8f1c79160f",
+  "gate0": {
+    "r3_clean_exact": {
+      "regime": "R3",
+      "horizon": 24,
+      "bayes_optimal_value": 17.575,
+      "clairvoyant_value": 21.0,
+      "blind_value": 4.8,
+      "feedback_value": 12.775,
+      "myopic_openings": [
+        "S"
+      ],
+      "optimal_openings": [
+        "P0",
+        "P1"
+      ],
+      "opening_q_values": {
+        "S": 16.775,
+        "P": 17.45,
+        "P0": 17.575,
+        "P1": 17.575,
+        "X00": 15.675,
+        "X01": 15.675,
+        "X10": 15.675,
+        "X11": 15.675
+      },
+      "opening_margin": 0.8,
+      "must_change_opening": true,
+      "open_loop_bounds": {
+        "4": 16.9
+      },
+      "feedback_conditioning_headroom": {
+        "4": 0.675
+      }
+    },
+    "r3_all_noise_lower_bound": {
+      "kind": "exact_reward_only_achievable_lower_bound",
+      "value": 12.0,
+      "blind_value": 4.800000000000001,
+      "voi_lower_bound": 7.199999999999999,
+      "positive_voi_rate_lower_bound": 1.0,
+      "noisy_must_change_opening_rate": "unverified",
+      "scope": "all corruption d; mixture d hidden per episode"
+    },
+    "semantic_uniform_partner": {
+      "in_dist": {
+        "n_rules": 64,
+        "v_blind_h2": -0.27031249999999984,
+        "v_informed_h2": -0.029980468750000003,
+        "voi_h2": 0.24033203124999986,
+        "v_blind_h4": -0.5406249999999997,
+        "v_informed_h4": 0.32153320312500006,
+        "voi_h4": 0.8621582031249997,
+        "v_clairvoyant_h4": 0.7749999999999999,
+        "v_blind_h24": -3.243749999999998,
+        "v_clairvoyant_h24": 4.6499999999999995,
+        "positive_voi_rule_frac_h2": 1.0,
+        "prior_opening_spread": 5.551115123125783e-17,
+        "symmetric_opening_tie": true,
+        "blind_opt_count": 4
+      },
+      "unseen_perm": {
+        "n_rules": 32,
+        "v_blind_h2": -0.27031249999999984,
+        "v_informed_h2": -0.0033203125000000125,
+        "voi_h2": 0.2669921874999998,
+        "v_blind_h4": -0.5406249999999997,
+        "v_informed_h4": 0.3799804687500001,
+        "voi_h4": 0.9206054687499998,
+        "v_clairvoyant_h4": 0.775,
+        "v_blind_h24": -3.243749999999998,
+        "v_clairvoyant_h24": 4.65,
+        "positive_voi_rule_frac_h2": 1.0,
+        "prior_opening_spread": 5.551115123125783e-17,
+        "symmetric_opening_tie": true,
+        "blind_opt_count": 4
+      },
+      "unseen_family": {
+        "n_rules": 8,
+        "v_blind_h2": -0.48749999999999993,
+        "v_informed_h2": -0.1484375,
+        "voi_h2": 0.33906249999999993,
+        "v_blind_h4": -0.9749999999999999,
+        "v_informed_h4": 0.23935546875000008,
+        "voi_h4": 1.21435546875,
+        "v_clairvoyant_h4": 0.8,
+        "v_blind_h24": -5.85,
+        "v_clairvoyant_h24": 4.800000000000001,
+        "positive_voi_rule_frac_h2": 1.0,
+        "prior_opening_spread": 5.551115123125783e-17,
+        "symmetric_opening_tie": true,
+        "blind_opt_count": 4
+      }
+    },
+    "semantic_online_ucb_exact_oracle": "unavailable; uniform-partner diagnostic only",
+    "semantic_must_change_opening": "false in symmetric uniform-partner diagnostic; unverified for online UCB"
+  }
+}

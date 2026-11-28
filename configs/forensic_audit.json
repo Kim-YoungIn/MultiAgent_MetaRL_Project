@@ -1,0 +1,18 @@
+{
+  "study_id": "forensic_audit",
+  "results_dir": "results/forensic_audit",
+  "exp3_config": "configs/exp3b_d031_n10.json",
+  "exp6_config": "configs/exp6_ordinal.json",
+  "exp6c_config": "configs/exp6c_matched.json",
+  "u4_config": "configs/p3_u4_r3.json",
+  "seeds_a": [1001,1002,1003,1004,1005,1006,1007,1008,1009,1010],
+  "seeds_bc": [1001,1002,1003,1004,1005],
+  "n_eval_episodes": 512,
+  "n_probe_episodes": 256,
+  "probe_train_seed_base": 10000000,
+  "probe_test_seed_base": 20000000,
+  "d_values": [0.0,0.3,0.6],
+  "ridge_l2": 1.0,
+  "n_bootstrap": 10000,
+  "bootstrap_seed": 88001
+}

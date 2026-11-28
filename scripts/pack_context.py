@@ -64,6 +64,9 @@ KEY_RESULT_TABLES = [
     "results/forensic_audit/tables/u4_recovery_contrasts.csv",
     "results/u3b_maml_vs_incontext/tables/r3_maml_contrasts.csv",
     "results/u3b_maml_vs_incontext/tables/semantic_maml_contrasts.csv",
+    "results/forced_bridge/tables/exp3b_forced_symmetry_methods.csv",
+    "results/forced_bridge/tables/r3_forced_probe_methods.csv",
+    "results/forced_bridge/tables/similarity_lambda_sweep.csv",
 ]
 
 

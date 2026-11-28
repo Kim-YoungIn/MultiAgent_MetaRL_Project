@@ -1,0 +1,45 @@
+{
+  "study_id": "forced_bridge",
+  "results_dir": "results/forced_bridge",
+  "semantic_fits_dir": "runs/exp3b_d031_n10/fits",
+  "r3_fits_dir": "runs/p3_u4_r3/fits",
+  "horizon": 24,
+  "seeds_a": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "seeds_bc": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "n_eval_episodes": 512,
+  "semantic_eval_seed_base": 99000,
+  "r3_eval_seed_base": 90000,
+  "noise_eval_seed_base": 98000,
+  "d_values": [
+    0.0,
+    0.3,
+    0.6
+  ],
+  "lambda_values": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "n_bootstrap": 10000,
+  "bootstrap_seed": 88001,
+  "ppo_deterministic": false
+}

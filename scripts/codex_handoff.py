@@ -327,7 +327,7 @@ def build_codex_prompt(task_info: dict, root: Path = ROOT, output_via_flag: bool
             f"You are collaborating on this repository as **Antigravity-Claude** (`{task_info['role']}`) alongside Lead Agent (`Antigravity-Gemini`).\n"
             f"1. Read `AGENTS.md`, `CLAUDE.md`, `handoff/BOARD.md`, and `{rel_brief}` first.\n"
             f"2. Execute `{task_info['task_id']}` strictly within Allowed Write Paths: [{allowed_str}].\n"
-            f"3. TOKEN EFFICIENCY: Read `handoff/context_pack_slim.md` (~12 KB) and `handoff/reports/INTERIM_SYNTHESIS_EXP1_TO_4.md` first; inspect specific compact CSV tables only as needed; skip `runs/` and full `summary.json`; keep your report concise (<= 120 lines).\n"
+            f"3. TOKEN EFFICIENCY: Read `handoff/context_pack_slim.md` (~20 KB) and `handoff/reports/JOINT_TEAM_RESEARCH_BRIEFING.md` first; inspect specific compact CSV tables only as needed; skip `runs/` and full `summary.json`; keep your report concise (<= 120 lines).\n"
             f"4. Do NOT modify Lead-owned governance files (`AGENTS.md`, `docs/SPEC.md`, `PROGRESS.md`, `handoff/BOARD.md`) "
             f"or sealed `results/` directories, and do NOT run `git commit`.\n"
             f"{deliver_line}"

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SLIM_DOCS = [
     "PROGRESS.md",
     "handoff/BOARD.md",
-    "handoff/reports/INTERIM_SYNTHESIS_EXP1_TO_4.md",
+    "handoff/reports/JOINT_TEAM_RESEARCH_BRIEFING.md",
 ]
 
 KEY_DOCS = [
@@ -67,6 +67,13 @@ KEY_RESULT_TABLES = [
     "results/forced_bridge/tables/exp3b_forced_symmetry_methods.csv",
     "results/forced_bridge/tables/r3_forced_probe_methods.csv",
     "results/forced_bridge/tables/similarity_lambda_sweep.csv",
+    "results/equiv_maml_ablation/tables/equiv_maml_selfplay_methods.csv",
+    "results/equiv_maml_ablation/tables/equiv_mechanism_ablation_methods.csv",
+    "results/equiv_maml_ablation/tables/equiv_mechanism_ablation_contrasts.csv",
+    "results/review_reinforcements/tables/layer2_r3_matrix.csv",
+    "results/review_reinforcements/tables/layer2_exp6_matrix.csv",
+    "results/review_reinforcements/tables/unified_voi_eta_table.csv",
+    "results/review_reinforcements/tables/exp4_same_replay_audit.csv",
 ]
 
 

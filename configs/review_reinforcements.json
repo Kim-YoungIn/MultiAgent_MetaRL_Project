@@ -1,0 +1,16 @@
+{
+  "output_dir": "results/review_reinforcements",
+  "results_root": "results",
+  "r3_fits_dir": "runs/p3_u4_r3/fits",
+  "exp6_fits_dir": "runs/exp6_ordinal/fits",
+  "exp6c_fits_dir": "runs/exp6c_matched/fits",
+  "exp4_config": "configs/exp4_multibarrier.json",
+  "seeds_r3": [1001,1002,1003,1004,1005,1006,1007,1008,1009,1010],
+  "seeds_exp6": [1001,1002,1003,1004,1005],
+  "families": ["trust_ladder", "stag_escalation"],
+  "n_eval_episodes": 512,
+  "eval_seed_base": 1099000,
+  "n_bootstrap": 10000,
+  "bootstrap_seed": 88025,
+  "ppo_deterministic": false
+}

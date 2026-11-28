@@ -92,8 +92,8 @@ class TestCodexCollaborationEnv(unittest.TestCase):
 
         slim = packer.build_pack(slim=True)
         self.assertIn("PROGRESS.md", slim)
-        self.assertIn("INTERIM_SYNTHESIS_EXP1_TO_4.md", slim)
-        self.assertLess(len(slim.encode("utf-8")), 25000)
+        self.assertIn("JOINT_TEAM_RESEARCH_BRIEFING.md", slim)
+        self.assertLess(len(slim.encode("utf-8")), 28000)
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)

@@ -48,6 +48,13 @@ KEY_RESULT_TABLES = [
     "results/exp6_ordinal/tables/exp6a_methods.csv",
     "results/exp6_ordinal/tables/exp6b_u1_gates.csv",
     "results/exp6_ordinal/tables/exp6c_u2_gate0b.csv",
+    "results/p3_u4_r3/tables/p3_r3_n5_n10_contrasts.csv",
+    "results/p3_u4_r3/tables/u4_noise_matched_contrasts.csv",
+    "results/p3_u4_r3/tables/u4_channel_ablation.csv",
+    "results/exp6c_matched/tables/u2_matched_contrasts.csv",
+    "results/exp6c_matched/tables/u2_unseen_sarsa_contrasts.csv",
+    "results/exp3b_d031_n10/tables/n10_headline_contrasts.csv",
+    "results/exp3b_d031_n10/tables/d031_factorial_contrasts.csv",
 ]
 
 

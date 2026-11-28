@@ -1,0 +1,124 @@
+{
+  "config": {
+    "study_id": "p3_u4_r3",
+    "output_dir": "runs/p3_u4_r3",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010
+    ],
+    "horizon": 24,
+    "primary_k": 4,
+    "n_eval_episodes": 512,
+    "eval_seed_base": 90000,
+    "hidden_dim": 64,
+    "batch_episodes": 128,
+    "total_transitions": 691200,
+    "ppo_epochs": 4,
+    "minibatches": 4,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "clip_eps": 0.2,
+    "lr": 0.002,
+    "entropy_coef": 0.1,
+    "entropy_coef_end": 0.005,
+    "value_coef": 0.5,
+    "max_grad_norm": 1.0,
+    "log_interval": 4,
+    "drqn_batch_episodes": 64,
+    "drqn_iters": 450,
+    "drqn_warmup_iters": 100,
+    "drqn_replay_capacity": 8192,
+    "drqn_grad_steps": 8,
+    "drqn_minibatch": 128,
+    "drqn_lr": 0.003,
+    "drqn_polyak_tau": 0.05,
+    "drqn_aux_y_weight": 2.0,
+    "drqn_aux_r_weight": 1.0,
+    "drqn_log_interval": 15,
+    "eval_deterministic": false,
+    "n_bootstrap": 10000,
+    "delta_info": 0.25,
+    "delta_total": 0.3,
+    "workers": 4,
+    "device": "cpu",
+    "results_dir": "results/p3_u4_r3",
+    "exp1_runs_dir": "runs/core_v3_sealed",
+    "train_noise_values": [
+      0.0,
+      0.3
+    ],
+    "d_values": [
+      0.0,
+      0.3,
+      0.6
+    ],
+    "u4_eval_seed_base": 98000
+  },
+  "git_commit": "eb2d741",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010
+  ],
+  "timestamp_utc": "2026-11-28T07:56:04.326121+00:00",
+  "python": "3.14.4",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.5.4",
+  "gate0_clean_exact": {
+    "regime": "R3",
+    "horizon": 24,
+    "bayes_optimal_value": 17.575,
+    "clairvoyant_value": 21.0,
+    "blind_value": 4.8,
+    "feedback_value": 12.775,
+    "myopic_openings": [
+      "S"
+    ],
+    "optimal_openings": [
+      "P0",
+      "P1"
+    ],
+    "opening_q_values": {
+      "S": 16.775,
+      "P": 17.45,
+      "P0": 17.575,
+      "P1": 17.575,
+      "X00": 15.675,
+      "X01": 15.675,
+      "X10": 15.675,
+      "X11": 15.675
+    },
+    "opening_margin": 0.8,
+    "must_change_opening": true,
+    "open_loop_bounds": {
+      "4": 16.9
+    },
+    "feedback_conditioning_headroom": {
+      "4": 0.675
+    }
+  },
+  "gate0_noise_support": {
+    "kind": "exact_reward_only_achievable_lower_bound",
+    "value": 12.0,
+    "blind_value": 4.800000000000001,
+    "voi_lower_bound": 7.199999999999999,
+    "positive_voi_rate_lower_bound": 1.0,
+    "noisy_must_change_opening_rate": "unverified",
+    "scope": "all corruption d; mixture d hidden per episode"
+  }
+}

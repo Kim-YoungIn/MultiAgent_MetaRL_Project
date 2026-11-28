@@ -1,0 +1,105 @@
+{
+  "config_sha256": "dc9c359be13d2a6c3f031fa3ae4a43d26c1ac86e79cca2b04d8f6b34ae999617",
+  "git_commit": "eb2d741359397e5993efeb115985914d0f872a38",
+  "source_sha256": "51b6a7fdc0388de8304b54e40cad52c59a9536448cce72e13519509b32b710c8",
+  "dependency_sha256": {
+    "study_exp6_ordinal.py": "f593514477a55b784eb6eb37272ca3bb54b346feccd2c8be3b253481059856c3",
+    "envs/ordinal_games.py": "2c9e9c82fe16e7571565cc48b548495b13c9e6ac02889d83656a1073ef9b7290",
+    "eval/automaton_dp.py": "ea5d86931a16bd5d6e73601b3af55e4aeceb2a8992b74f4fe34c5cb8655ec85d",
+    "eval/audit_v3.py": "40ae8b5cb7fc2318dcc161a0eb0b476e5601cd40663accd9eb273decb6801b39"
+  },
+  "transfer_checkpoints": {},
+  "config": {
+    "study_id": "exp6c_matched",
+    "output_dir": "runs/exp6c_matched",
+    "results_dir": "results/exp6c_matched",
+    "transfer_dir": "runs/exp6_ordinal",
+    "families": [
+      "trust_ladder",
+      "stag_escalation"
+    ],
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "workers": 4,
+    "horizon": 48,
+    "mask_k": 8,
+    "n_iters": 300,
+    "batch_episodes": 32,
+    "minibatch_episodes": 32,
+    "grad_steps_per_iter": 4,
+    "replay_batches": 32,
+    "lr": 0.003,
+    "gamma": 1.0,
+    "polyak_tau": 0.05,
+    "aux_weight": 1.0,
+    "eps_start": 0.9,
+    "eps_end": 0.05,
+    "max_grad_norm": 5.0,
+    "n_eval_episodes": 512,
+    "eval_seed_base": 99500,
+    "n_bootstrap": 10000,
+    "bootstrap_seed": 88001,
+    "delta_return": 0.3,
+    "partner_epsilon": 0.1,
+    "partner_gamma": 0.5,
+    "fallback_epsilon": 0.1
+  },
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "gate0": [
+    {
+      "family": "trust_ladder",
+      "horizon": 48,
+      "bayes_optimal": 33.5,
+      "blind": 9.6,
+      "voi": 23.9,
+      "must_change_opening": true,
+      "positive_voi_type_fraction": 0.75,
+      "positive_voi_task_fraction": 1.0,
+      "must_change_task_fraction": 1.0
+    },
+    {
+      "family": "stag_escalation",
+      "horizon": 48,
+      "bayes_optimal": 49.96666666666667,
+      "blind": 22.2,
+      "voi": 27.766666666666666,
+      "must_change_opening": true,
+      "positive_voi_type_fraction": 0.75,
+      "positive_voi_task_fraction": 1.0,
+      "must_change_task_fraction": 1.0
+    }
+  ],
+  "timestamp_utc": "2026-11-28T07:57:41.715305+00:00",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.5.4",
+  "training_partners": [
+    "q_alpha0.1",
+    "q_alpha0.3",
+    "q_alpha0.5",
+    "arm_ucb"
+  ],
+  "unseen_partner": "expected_sarsa",
+  "zero_shot_skipped_families": [
+    "trust_ladder",
+    "stag_escalation"
+  ],
+  "definitions": {
+    "gate0": "fixed-type diagnostic; not an online-learning ceiling",
+    "expected_sarsa": "alpha=.25, gamma=.75, temp=.45; four actions; state=previous focal action",
+    "restored": "restore initial learner, RNG and environment state before turn 9; retain focal memory/history; visible reset bit",
+    "in_dist_avg": "equal-partner mean per aligned episode within seed; median/IQR describe partner-averaged returns; bootstrap retains cross-partner episode clusters",
+    "early_auc_1_8": "mean reward over turns 1..8",
+    "total_return": "mean episode total including all exploration cost"
+  }
+}

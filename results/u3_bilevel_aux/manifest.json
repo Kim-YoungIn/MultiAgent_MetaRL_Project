@@ -1,0 +1,179 @@
+{
+  "config": {
+    "study_id": "u3_bilevel_aux",
+    "output_dir": "runs/u3_bilevel_aux",
+    "results_dir": "results/u3_bilevel_aux",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "inner_lr": 0.01,
+    "max_inner_grad_norm": 5.0,
+    "meta_lr_global": 0.05,
+    "meta_lr_dyn": 0.003,
+    "gate_floor": 0.0001,
+    "n_eval_episodes": 512,
+    "eval_horizons": [
+      48,
+      64
+    ],
+    "eval_seed_base": 99000,
+    "n_bootstrap": 10000,
+    "delta_return": 0.3,
+    "r3_meta_every": 8,
+    "ordinal_meta_every": 4,
+    "r3_config": "configs/exp4b_compact_multibarrier.json",
+    "ordinal_config": "configs/exp6_ordinal.json",
+    "probe_every": 50,
+    "probe_episodes": 64,
+    "probe_seed_base": 199000,
+    "bootstrap_seed": 88001,
+    "r3_import_dir": "runs/exp4b_compact_multibarrier",
+    "ordinal_import_dir": "runs/exp6_ordinal"
+  },
+  "resolved_configs": {
+    "r3": {
+      "horizon": 24,
+      "hidden_dim": 64,
+      "batch_episodes": 64,
+      "n_iters": 450,
+      "warmup_iters": 100,
+      "replay_capacity": 8192,
+      "grad_steps_per_iter": 8,
+      "minibatch_episodes": 128,
+      "gamma": 1.0,
+      "lr": 0.003,
+      "aux_scale": 3.0,
+      "meta_gate_lr": 0.35
+    },
+    "ordinal": {
+      "study_id": "exp6_ordinal",
+      "output_dir": "runs/exp6_ordinal",
+      "results_dir": "results/exp6_ordinal",
+      "transfer_dir": "",
+      "seeds": [
+        1001,
+        1002,
+        1003,
+        1004,
+        1005
+      ],
+      "workers": 5,
+      "horizon": 48,
+      "eval_horizons": [
+        48,
+        64
+      ],
+      "mask_k": 8,
+      "n_iters": 300,
+      "batch_episodes": 32,
+      "minibatch_episodes": 32,
+      "grad_steps_per_iter": 4,
+      "replay_batches": 32,
+      "lr": 0.003,
+      "gamma": 1.0,
+      "polyak_tau": 0.05,
+      "aux_weight": 1.0,
+      "gate_loss_weight": 1.0,
+      "eps_start": 0.9,
+      "eps_end": 0.05,
+      "max_grad_norm": 5.0,
+      "n_eval_episodes": 512,
+      "eval_seed_base": 99000,
+      "n_bootstrap": 10000,
+      "bootstrap_seed": 88001,
+      "delta_return": 0.3,
+      "partner_alphas": [
+        0.1,
+        0.3,
+        0.5
+      ],
+      "partner_epsilon": 0.1,
+      "partner_gamma": 0.5,
+      "fallback_epsilon": 0.1
+    }
+  },
+  "git_commit": "8266bae",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "gate0": {
+    "r3": {
+      "regime": "R3",
+      "horizon": 24,
+      "bayes_optimal_value": 17.575,
+      "clairvoyant_value": 21.0,
+      "blind_value": 4.8,
+      "feedback_value": 12.775,
+      "myopic_openings": [
+        "S"
+      ],
+      "optimal_openings": [
+        "P0",
+        "P1"
+      ],
+      "opening_q_values": {
+        "S": 16.775,
+        "P": 17.45,
+        "P0": 17.575,
+        "P1": 17.575,
+        "X00": 15.675,
+        "X01": 15.675,
+        "X10": 15.675,
+        "X11": 15.675
+      },
+      "opening_margin": 0.8,
+      "must_change_opening": true,
+      "open_loop_bounds": {},
+      "feedback_conditioning_headroom": {},
+      "positive_voi_task_fraction": 1.0,
+      "must_change_task_fraction": 1.0
+    },
+    "ordinal": [
+      {
+        "family": "trust_ladder",
+        "horizon": 48,
+        "bayes_optimal": 33.5,
+        "blind": 9.6,
+        "voi": 23.9,
+        "must_change_opening": true,
+        "positive_voi_type_fraction": 0.75,
+        "positive_voi_task_fraction": 1.0,
+        "must_change_task_fraction": 1.0
+      },
+      {
+        "family": "grim_public_goods",
+        "horizon": 48,
+        "bayes_optimal": 73.8,
+        "blind": 63.46666666666667,
+        "voi": 10.333333333333334,
+        "must_change_opening": true,
+        "positive_voi_type_fraction": 0.5,
+        "positive_voi_task_fraction": 1.0,
+        "must_change_task_fraction": 1.0
+      },
+      {
+        "family": "stag_escalation",
+        "horizon": 48,
+        "bayes_optimal": 49.96666666666667,
+        "blind": 22.2,
+        "voi": 27.766666666666666,
+        "must_change_opening": true,
+        "positive_voi_type_fraction": 0.75,
+        "positive_voi_task_fraction": 1.0,
+        "must_change_task_fraction": 1.0
+      }
+    ]
+  },
+  "timestamp": "2026-11-28T13:08:44.265746+00:00",
+  "python_version": "3.14.4",
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.5.4"
+}

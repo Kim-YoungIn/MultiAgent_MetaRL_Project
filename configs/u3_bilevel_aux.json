@@ -1,0 +1,35 @@
+{
+  "study_id": "u3_bilevel_aux",
+  "output_dir": "runs/u3_bilevel_aux",
+  "results_dir": "results/u3_bilevel_aux",
+  "seeds": [
+    1001,
+    1002,
+    1003,
+    1004,
+    1005
+  ],
+  "inner_lr": 0.01,
+  "max_inner_grad_norm": 5.0,
+  "meta_lr_global": 0.05,
+  "meta_lr_dyn": 0.003,
+  "gate_floor": 0.0001,
+  "n_eval_episodes": 512,
+  "eval_horizons": [
+    48,
+    64
+  ],
+  "eval_seed_base": 99000,
+  "n_bootstrap": 10000,
+  "delta_return": 0.3,
+  "r3_meta_every": 8,
+  "ordinal_meta_every": 4,
+  "r3_config": "configs/exp4b_compact_multibarrier.json",
+  "ordinal_config": "configs/exp6_ordinal.json",
+  "probe_every": 50,
+  "probe_episodes": 64,
+  "probe_seed_base": 199000,
+  "bootstrap_seed": 88001,
+  "r3_import_dir": "runs/exp4b_compact_multibarrier",
+  "ordinal_import_dir": "runs/exp6_ordinal"
+}

@@ -55,6 +55,10 @@ KEY_RESULT_TABLES = [
     "results/exp6c_matched/tables/u2_unseen_sarsa_contrasts.csv",
     "results/exp3b_d031_n10/tables/n10_headline_contrasts.csv",
     "results/exp3b_d031_n10/tables/d031_factorial_contrasts.csv",
+    "results/u3_bilevel_aux/tables/r3_bilevel_methods.csv",
+    "results/u3_bilevel_aux/tables/r3_bilevel_contrasts.csv",
+    "results/u3_bilevel_aux/tables/exp6b_bilevel_gates.csv",
+    "results/u3_bilevel_aux/tables/exp6b_bilevel_contrasts.csv",
 ]
 
 

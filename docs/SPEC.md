@@ -154,14 +154,10 @@ Implemented in `src/mamrl/eval/exact_dp.py` using exact rational arithmetic (`fr
 - **Mathematically Constructed Game Families + Pre-Built Exact Oracles:** Define reusable game-theoretic repeated-game families over compact shared action spaces, paired with exact mathematical Oracles / Bayes-Optimal DP verified *before* training.
 - **Horizon & Scale Target:** Scale episode length (`T=48~64`) and multi-stage strategic depth without flat action-space explosion.
 
-### Active Exploration Roadmap (7 Major Items — Pre-Freeze)
-1. **`U1` Multi-Family × Auxiliary Task Discovery:** Combine Exp 3B's multi-family equivariant setup with auxiliary discovery (global gate vs context-conditioned dynamic gate $w(h_t)$) to test whether mixed families enable per-family tool discovery or cause interference.
-2. **`U2` Multi-Barrier × Online Learning Opponents:** Combine multi-stage exploration barriers with non-stationary learning opponents where structure-informed fixed models break down.
-3. **`U3` Auxiliary Discovery Mechanism Deepening:** Compare true bilevel meta-gradient vs local cosine alignment and richer public auxiliary candidates (multi-step predictions, reward deltas, counterpart rewards).
-4. **`U4` Noise-Matched Training for OOD Calibration:** Train on $d \in \{0, 0.3\}$ and test held-out $d=0.6$ to separate support coverage from structural OOD overconfidence.
-5. **`P1` Exp 3B Representation & Feedback Controls:** State-matched (`GRU-128`) × permutation-augmented `One-Hot` + `Equivariant` masked/prior controls (+ optional `D-031` `n2_b2`).
-6. **`P2` Exp 4B Bug-Fixed Re-Seal & Probe Attribution:** Re-run fixed `study_exp4b_compact.py` (with Exp-1-matched `R3+distractor` hyperparams) + eval-only `P`-before-exploit probe attribution.
-7. **`P3` Exp 1 `rl2_ppo` Budget Match (`691k`) & `Expected SARSA` Reconciliation:** Match `rl2_ppo` transition budget on `R3` and align Diag 1B vs Exp 2A SARSA configs.
+### Active Exploration Roadmap (Post-Reinforcement — Bilevel Meta-Gradient Phase)
+- **Completed Internal-Loop & External-Review Reinforcement (13 sealed studies, commit `8266bae`):** `U1` (`6B`), `U2` (`6C` + matched online learners & unseen SARSA), `U4` (noise-matched $d \in \{0, 0.3\} \to 0.6$ + causal `r`-ablation), `P1` (`Exp 3B` controls + `N=10` + full `D-031` factorial), `P2` (`Stage-Lock` re-seal + 7 behavioral metrics), `P3` (`rl2_ppo` 691k exact match + `R3 N=10`).
+- **`U3-A` (Active — True Higher-Order Bilevel Auxiliary Discovery):** Differentiate through $M \in \{1, 2\}$ virtual inner SGD steps (`torch.func.functional_call`, `create_graph=True`, float64 finite-difference verified `< 1e-5`) onto a strictly disjoint held-out validation batch $\mathcal{B}_{\text{val}}$ on `R3+Distractor` and `Exp 6B` (`F1+F2+F3`, `34.6%` conflict). Compare `bilevel_global_m1`, `bilevel_global_m2` (true 2nd-order HVP), `bilevel_dyn_m1` (context-conditioned gate), and `bilevel_samebatch` control against 1st-order `global_gate`/`dyn_gate` and `uniform`, logging `noise_weight_mass`, `gate_js_mean`, `outer_grad_snr`, and `val_td_loss ↔ eval_return` alignment.
+- **`U3-B` (Queued Next — Test-Time Weight Adaptation 2nd-Order MAML vs FOMAML vs In-Context DRQN):** Compare exact 2nd-order Value/Aux MAML (`create_graph=True`) against 1st-order FOMAML, naive online fine-tuning, and frozen In-Context DRQN under $K$-shot OOD distribution shift.
 
 ### Adopted STOP Decisions
 - **STOP** GRU-surprise retraining (Diag 1B failed escalation criterion vs `prior_only` and degraded $d=0.3$).

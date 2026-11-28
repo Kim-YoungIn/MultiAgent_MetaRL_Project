@@ -1,0 +1,15 @@
+# TASK-012 implementation handoff
+
+- Implemented five requested control arms and a standalone training/evaluation runner. No 25-fit run was executed.
+- Exact trainable parameter counts: equivariant-32 = 14,307; one-hot-64 = 15,389; one-hot-128 = 55,325. Equivariant-32 and one-hot-128 each have 128 recurrent state scalars, but their parameter counts differ substantially.
+- Replay augmentation samples one S4 permutation per episode/minibatch and applies it jointly to both one-hot observation blocks and action/auxiliary targets; scalar inputs and rewards remain fixed.
+- Masked equivariant inputs expose feedback only for `step_t > 4`, and auxiliary loss starts at index 4. Prior-only removes feedback at every step and disables auxiliary losses. Both also use these input rules at evaluation.
+- Evaluation loads and hashes the two existing checkpoint families, runs all four suites against UCB, Q-learning, and cross-seed self-play, and includes UCB self-play. CSVs contain return distributions, counterpart and welfare returns, early/late AUC, repetition, coordination, safe and trap rates.
+- Coordination is defined using canonical equilibrium roles by family; cyclic games are excluded from coordination/trap rate denominators, with role 0 reported as safe/anchor. Early repetition compares turns 2–4 to their predecessors; late repetition compares turns 13–24 to predecessors. AUC is mean per-turn reward in each window.
+- Contrasts include the specified primary and controls across suites, with 10,000 paired hierarchical bootstrap resamples by default, Student-t seed intervals, seed signs, and episode win/tie/loss. The t interval is undefined for the one-seed smoke run.
+- Outputs include a manifest with config, commit, versions, parameter counts and source checkpoint hashes, plus checkpoint receipts. The runner refuses nonempty output directories to avoid silent overwrites.
+- **Budget discrepancy for Lead review:** the task requests 350 iterations/50 warmup for new fits, but `configs/exp3b_equivariant_semantic.json` specifies 300/45 for the existing n4_b1 checkpoints. Thus the requested comparison is not training-budget matched; actual source checkpoint metadata should be checked before inference. Config follows the explicit 350/50 instruction.
+- Paired episodes share rule ordering and seed, but policies can consume randomness differently; pairing is not a guarantee of identical stochastic trajectories. Five seeds leave intervals sensitive to seed variation.
+- Required targeted test: `CUDA_VISIBLE_DEVICES="" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src .venv/bin/python -m unittest tests/test_exp3b_controls.py -v` — **3 passed**, including all-five-arm, one-seed/two-iteration smoke with synthetic original checkpoints.
+- Repository-wide unittest discovery was launched; status will be reported separately if it does not finish within this task.
+- Scope check before edits identified existing out-of-scope changes from other work; they were left untouched. No commit made.

@@ -1,0 +1,25 @@
+{
+  "study_id": "exp3b_controls",
+  "output_dir": "runs/exp3b_controls",
+  "results_dir": "results/exp3b_controls",
+  "existing_dir": "runs/exp3b_equivariant_semantic",
+  "seeds": [1001, 1002, 1003, 1004, 1005],
+  "n_iters": 300,
+  "warmup_iters": 45,
+  "workers": 6,
+  "batch_episodes": 64,
+  "horizon": 24,
+  "gamma": 1.0,
+  "lr": 0.003,
+  "n_eval_episodes": 512,
+  "eval_seed_base": 99000,
+  "n_bootstrap": 10000,
+  "delta_return": 0.3,
+  "conditions": {
+    "onehot_aux_yr_s128": {"arch": "onehot", "hidden_dim": 128},
+    "onehot_aux_yr_aug": {"arch": "onehot", "hidden_dim": 64, "augment": true},
+    "onehot_aux_yr_s128_aug": {"arch": "onehot", "hidden_dim": 128, "augment": true},
+    "equiv_aux_yr_masked": {"arch": "equivariant", "hidden_dim": 32, "feedback": "masked"},
+    "equiv_prior_only": {"arch": "equivariant", "hidden_dim": 32, "feedback": "prior", "aux_mode": "none"}
+  }
+}

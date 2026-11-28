@@ -40,8 +40,14 @@ KEY_RESULT_TABLES = [
     "results/exp3b_equivariant_semantic/tables/matchups.csv",
     "results/exp4_multibarrier_aux_discovery/tables/methods.csv",
     "results/exp5a_gate0_and_surprise/tables/diag1d_exp4_structural_arbitration.csv",
+    "results/exp5a_gate0_and_surprise/tables/diag1e_memory_ablation.csv",
     "results/exp4b_compact_multibarrier/tables/r3_distractor_methods.csv",
     "results/exp4b_compact_multibarrier/tables/stage_lock_methods.csv",
+    "results/exp3b_controls/tables/paired_contrasts.csv",
+    "results/gate0_ordinal_games.json",
+    "results/exp6_ordinal/tables/exp6a_methods.csv",
+    "results/exp6_ordinal/tables/exp6b_u1_gates.csv",
+    "results/exp6_ordinal/tables/exp6c_u2_gate0b.csv",
 ]
 
 

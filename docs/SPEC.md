@@ -167,3 +167,9 @@ Implemented in `src/mamrl/eval/exact_dp.py` using exact rational arithmetic (`fr
 - **STOP** GRU-surprise retraining (Diag 1B failed escalation criterion vs `prior_only` and degraded $d=0.3$).
 - **STOP** further 22-action Exp 4 interventions (Diag 1D + Exp 4B already isolated data sufficiency vs credit assignment).
 - **STOP** further `comp_rps` expansion (frozen as exact `VoI=0` zero-sum negative control).
+
+### Adopted Reporting, Statistical & Causal-Attribution Upgrades (External Review 2026-11-28)
+- **5-Stage Narrative Funnel:** Organize all studies along *(1) Information Availability → (2) Information Acquisition → (3) Information Representation → (4) Information Utilization → (5) Structural Generalization*, keeping fixed-opponent POMDP results strictly distinct from true multi-agent learning-opponent results.
+- **Small-Cluster Statistical Guard:** Alongside 10k hierarchical paired bootstrap CIs, always report **seed-level 95% t-intervals** (`df = N_seeds - 1`) and `k/N` seed sign counts; expand core headline contrasts to `N = 10` seeds where compute permits.
+- **Two-Timescale & Behavioral Completeness:** Distinguish *meta-training sample efficiency* (budget curves) from *in-episode adaptation speed* (turn-by-turn curves). Log full action/repetition/equilibrium-coordination metrics in Exp 3B (`P1`) and the **7 cyclic behavioral decomposition metrics** (`time_to_first_probe`, `time_to_id`, `time_to_unlock`, `post_unlock_dwell`, `wrong_exploit_rate`, `re_explore_latency`, `p_before_exploit_rate`) in Stage-Lock (`P2`).
+- **Causal Memory & Config Integrity:** Run same-checkpoint eval-time GRU memory reset and `y`-only/`r`-only masking (`Diag 1E`) to separate online memory from training representation; align Diag 1D to exact `70 iters` (`215,040` transitions) and Diag 1B to exact Exp 2A `Expected SARSA` parameters.

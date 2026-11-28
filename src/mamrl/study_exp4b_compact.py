@@ -42,6 +42,7 @@ from mamrl.envs.delayed_response import (
     VectorizedDelayedResponseEnv,
 )
 from mamrl.envs.stage_lock import (
+    SL_ACT_A0,
     SL_ACT_P,
     SL_ACT_S,
     SL_FULL_KEY_MASK,
@@ -52,6 +53,7 @@ from mamrl.envs.stage_lock import (
     ExactStageLockDP,
     VectorizedStageLockEnv,
     run_sl_gate0_report,
+    sl_honest_response,
 )
 from mamrl.eval.audit_v3 import hierarchical_paired_bootstrap
 
@@ -444,6 +446,229 @@ def _eval_r3_model(qnet: AuxDiscoveryQNet, *, variant: str, horizon: int, n_eval
     }
 
 
+# ---------------------------------------------------------------------------
+# Shared Stage-Lock behavioral decomposition (policy-agnostic public-trajectory auditor)
+# ---------------------------------------------------------------------------
+
+_SL_POPCNT = np.array([bin(m).count("1") for m in range(SL_FULL_KEY_MASK + 1)], dtype=np.int64)
+_SL_SINGLE_KEY = np.array(
+    [(m.bit_length() - 1) if bin(m).count("1") == 1 else -1 for m in range(SL_FULL_KEY_MASK + 1)],
+    dtype=np.int64,
+)
+_SL_F_TABLE = np.array(
+    [[sl_honest_response(k, q) for q in range(SL_N_ACTIONS)] for k in range(SL_N_KEYS)],
+    dtype=np.int64,
+)
+
+SL_BEHAVIOR_KEYS = (
+    "p_before_exploit_rate",
+    "p_before_exploit_rate_s0",
+    "repeat_trial_discovery_rate",
+    "time_to_first_probe",
+    "time_to_id",
+    "time_to_unlock",
+    "post_unlock_dwell",
+    "wrong_exploit_rate",
+    "miss_rate_total",
+    "re_explore_latency",
+    "n_unintended_miss",
+    "rep_explore",
+    "rep_exploit",
+)
+
+
+def _ratio_or_nan(num: np.ndarray, den: np.ndarray) -> np.ndarray:
+    """Per-episode num.sum(1)/den.sum(1) over boolean masks; NaN where den == 0."""
+    d = den.sum(axis=1).astype(np.float64)
+    return np.where(d > 0, num.sum(axis=1) / np.maximum(d, 1.0), np.nan)
+
+
+def _masked_row_mean(vals: np.ndarray, valid: np.ndarray) -> np.ndarray:
+    """Per-episode mean of vals over valid entries; NaN where no valid entry."""
+    c = valid.sum(axis=1).astype(np.float64)
+    return np.where(c > 0, np.where(valid, vals, 0.0).sum(axis=1) / np.maximum(c, 1.0), np.nan)
+
+
+def compute_stage_lock_behavior(acts: np.ndarray, ys: np.ndarray, rfs: np.ndarray) -> dict[str, np.ndarray]:
+    """Policy-agnostic 7-family Stage-Lock behavioral decomposition from PUBLIC (a, y, rf) logs only.
+
+    Inputs are (n_episodes, T) arrays; hidden keys are NEVER read. The exact neutral posterior over
+    each stage key k_stage in {0..3} is tracked as a 4-bit mask from public (q, y) with q = previous
+    action (q_0 = S); the mask resets to full on barrier crossing (public: P while unlocked, stage < 2).
+    Per-episode outputs are float64 arrays with NaN where the quantity is undefined (aggregate with a
+    NaN-aware mean; report -1 only at aggregation time if no episode defines it).
+
+    Conventions (stage `s` is "reached" iff >= 1 turn is taken in it; entry turn t_e(0)=0, t_e(s+1)=t_cross+1):
+    - Probe credit: a P at turn t probes the key of the stage it lands in (post-step stage). A crossing P
+      is credited to the ENTERED stage at turn t_e (the next y = 1 + k_stage reveals the new key).
+    - p_before_exploit_rate: among reached stages with >= 1 exploit-arm turn, fraction whose credited probe
+      precedes (<=) the first exploit arm. `_s0` restricts to stage 0 (crossing credit makes s>=1 trivial).
+    - repeat_trial_discovery_rate: among stages with a positive hit (rf > 0.25), fraction whose first hit
+      occurred WITHOUT a credited probe at or before it (brute-force arm repeat).
+    - time_to_first_probe: 0-based turn offset (from t_e) of the credited probe, mean over probed stages.
+    - time_to_id: completed turns since t_e when the posterior first collapses to a singleton (exact).
+    - time_to_unlock: 0-based turn offset (from t_e) of the first positive hit, mean over unlocked stages.
+    - post_unlock_dwell: stages 0/1 only; turns between the first hit and the crossing P (0 = cross on the
+      very next turn); censored at the horizon if the policy never crosses.
+    - wrong_exploit_rate: among exploit turns taken when the posterior is ALREADY a singleton, fraction
+      playing an arm != the identified key (unavoidable first-entry confirmation arm == key is excluded).
+      `miss_rate_total`: all exploit turns with rf < 0 (includes intentional confirmation / pre-ID trials).
+    - re_explore_latency: for exploit misses with a NON-singleton pre-decision posterior ("unintended"),
+      mean turns until the next P (events with no later P are excluded); `n_unintended_miss` = event count.
+    - rep_explore / rep_exploit: action-repeat rate (a_t == a_{t-1}, t >= 1) at turns whose pre-decision
+      posterior is non-singleton / singleton.
+    """
+    acts = np.asarray(acts, dtype=np.int64)
+    ys = np.asarray(ys, dtype=np.int64)
+    rfs = np.asarray(rfs, dtype=np.float64)
+    n, horizon = acts.shape
+    idx = np.arange(n)
+    ns = SL_N_STAGES
+
+    stage = np.zeros(n, dtype=np.int64)
+    unlocked = np.zeros(n, dtype=np.int64)
+    mask = np.full(n, SL_FULL_KEY_MASK, dtype=np.int64)
+    q = np.full(n, SL_ACT_S, dtype=np.int64)
+
+    n_steps = np.zeros((n, ns), dtype=np.int64)
+    entry = np.zeros((n, ns), dtype=np.int64)
+    first_a = np.full((n, ns), -1, dtype=np.int64)
+    first_p = np.full((n, ns), -1, dtype=np.int64)
+    first_hit = np.full((n, ns), -1, dtype=np.int64)
+    collapse = np.full((n, ns), -1, dtype=np.int64)
+    cross_t = np.full((n, ns), -1, dtype=np.int64)
+    single_pre = np.zeros((n, horizon), dtype=np.bool_)
+    kid_pre = np.full((n, horizon), -1, dtype=np.int64)
+
+    for t in range(horizon):
+        a, y, rf = acts[:, t], ys[:, t], rfs[:, t]
+        single_pre[:, t] = _SL_POPCNT[mask] == 1
+        kid_pre[:, t] = _SL_SINGLE_KEY[mask]
+
+        is_p = a == SL_ACT_P
+        is_exp = a >= SL_ACT_A0
+        cross = is_p & (unlocked == 1) & (stage < ns - 1)
+        hit = is_exp & (rf > 0.25)
+
+        n_steps[idx, stage] += 1
+        m = is_exp & (first_a[idx, stage] < 0)
+        first_a[idx[m], stage[m]] = t
+        m = hit & (first_hit[idx, stage] < 0)
+        first_hit[idx[m], stage[m]] = t
+        tgt = stage + cross.astype(np.int64)
+        m = is_p & (first_p[idx, tgt] < 0)
+        first_p[idx[m], tgt[m]] = t + cross[m].astype(np.int64)
+
+        cons = np.zeros(n, dtype=np.int64)
+        for k in range(SL_N_KEYS):
+            cons |= (_SL_F_TABLE[k, q] == y).astype(np.int64) << k
+        new_mask = mask & cons
+        new_mask = np.where(new_mask == 0, mask, new_mask)
+        m = (_SL_POPCNT[new_mask] == 1) & (collapse[idx, stage] < 0)
+        collapse[idx[m], stage[m]] = t
+
+        if np.any(cross):
+            c = idx[cross]
+            cross_t[c, stage[c]] = t
+            entry[c, stage[c] + 1] = t + 1
+            new_mask[c] = SL_FULL_KEY_MASK
+        unlocked = np.where(cross, 0, np.where(hit, 1, unlocked))
+        stage = stage + cross.astype(np.int64)
+        q = a.copy()
+        mask = new_mask
+
+    reached = n_steps > 0
+    has_p = first_p >= 0
+    # (1) P-before-exploit
+    pbe_den = reached & (first_a >= 0)
+    pbe_num = pbe_den & has_p & (first_p <= first_a)
+    # (2) repeat-trial discovery
+    hit_den = reached & (first_hit >= 0)
+    rtd_num = hit_den & ~(has_p & (first_p <= first_hit))
+    # (3) stage-timing metrics
+    pm = reached & has_p
+    cm = reached & (collapse >= 0)
+    um = reached & (first_hit >= 0)
+    # (4) post-unlock dwell (barrier stages 0, 1 only)
+    barrier_stage = np.zeros((n, ns), dtype=np.bool_)
+    barrier_stage[:, : ns - 1] = True
+    dm = um & barrier_stage
+    end_t = np.where(cross_t >= 0, cross_t, horizon)
+    # (5) per-turn exploit metrics
+    is_exp_t = acts >= SL_ACT_A0
+    miss_t = is_exp_t & (rfs < 0.0)
+    post_id = is_exp_t & single_pre
+    wrong = post_id & ((acts - SL_ACT_A0) != kid_pre)
+    unintended = miss_t & ~single_pre
+    # (6) re-explore latency: next P strictly after each unintended miss
+    after_p = np.full((n, horizon), -1, dtype=np.int64)
+    nxt = np.full(n, -1, dtype=np.int64)
+    for t in range(horizon - 1, -1, -1):
+        after_p[:, t] = nxt
+        nxt = np.where(acts[:, t] == SL_ACT_P, t, nxt)
+    lat_valid = unintended & (after_p >= 0)
+    lat = after_p - np.arange(horizon)[None, :]
+    # (7) action-repeat rates split by pre-decision posterior
+    rep = acts[:, 1:] == acts[:, :-1]
+    sing = single_pre[:, 1:]
+
+    return {
+        "p_before_exploit_rate": _ratio_or_nan(pbe_num, pbe_den),
+        "p_before_exploit_rate_s0": _ratio_or_nan(pbe_num[:, :1], pbe_den[:, :1]),
+        "repeat_trial_discovery_rate": _ratio_or_nan(rtd_num, hit_den),
+        "time_to_first_probe": _masked_row_mean((first_p - entry).astype(np.float64), pm),
+        "time_to_id": _masked_row_mean((collapse - entry + 1).astype(np.float64), cm),
+        "time_to_unlock": _masked_row_mean((first_hit - entry).astype(np.float64), um),
+        "post_unlock_dwell": _masked_row_mean((end_t - first_hit - 1).astype(np.float64), dm),
+        "wrong_exploit_rate": _ratio_or_nan(wrong, post_id),
+        "miss_rate_total": _ratio_or_nan(miss_t, is_exp_t),
+        "re_explore_latency": _masked_row_mean(lat.astype(np.float64), lat_valid),
+        "n_unintended_miss": unintended.sum(axis=1).astype(np.float64),
+        "rep_explore": _ratio_or_nan(rep & ~sing, ~sing),
+        "rep_exploit": _ratio_or_nan(rep & sing, sing),
+    }
+
+
+def _sl_eval_outputs(
+    env: VectorizedStageLockEnv,
+    tot_r: np.ndarray,
+    tot_o: np.ndarray,
+    early_r: np.ndarray,
+    ul_s0: np.ndarray,
+    ul_s1: np.ndarray,
+    ul_s2: np.ndarray,
+    acts_hist: np.ndarray,
+    ys_hist: np.ndarray,
+    rf_hist: np.ndarray,
+) -> dict:
+    """Shared eval-output builder for BOTH neural-model and baseline Stage-Lock evaluators."""
+    max_stage = env.stage.copy()
+    return {
+        "total_return": tot_r,
+        "opp_return": tot_o,
+        "early_auc": early_r / 8.0,
+        "reach_stage0_unlock": ul_s0.astype(np.float64),
+        "reach_stage1": (max_stage >= 1).astype(np.float64),
+        "reach_stage1_unlock": ul_s1.astype(np.float64),
+        "reach_stage2": (max_stage >= 2).astype(np.float64),
+        "reach_stage2_unlock": ul_s2.astype(np.float64),
+        "max_stage": max_stage.astype(np.float64),
+        "tier0_only": np.all(acts_hist == SL_ACT_S, axis=1).astype(np.float64),
+        **compute_stage_lock_behavior(acts_hist, ys_hist, rf_hist),
+    }
+
+
+def _agg_behavior(evs: list[dict], key: str) -> float:
+    """Seed-level NaN-aware aggregation: mean over episodes per seed, then over seeds; -1.0 if undefined."""
+    per_seed = []
+    for e in evs:
+        v = np.asarray(e[key], dtype=np.float64)
+        v = v[~np.isnan(v)]
+        if v.size:
+            per_seed.append(float(np.mean(v)))
+    return float(np.mean(per_seed)) if per_seed else -1.0
+
+
 @torch.no_grad()
 def _eval_stage_lock_model(
     qnet: AuxDiscoveryQNet,
@@ -471,6 +696,8 @@ def _eval_stage_lock_model(
     ul_s1 = np.zeros(n_eval, dtype=np.bool_)
     ul_s2 = np.zeros(n_eval, dtype=np.bool_)
     acts_hist = np.zeros((n_eval, horizon), dtype=np.int64)
+    ys_hist = np.zeros((n_eval, horizon), dtype=np.int64)
+    rf_hist = np.zeros((n_eval, horizon), dtype=np.float64)
 
     for t in range(horizon):
         x_np = encode_public_obs(
@@ -486,8 +713,10 @@ def _eval_stage_lock_model(
         q_vals, h = qnet.step(torch.from_numpy(x_np).unsqueeze(1), h)
         acts = torch.argmax(q_vals, dim=-1).numpy().astype(np.int64)
         st_b = env.stage.copy()
-        obs, rf, ro, _y = env.step(acts)
+        obs, rf, ro, y = env.step(acts)
         acts_hist[:, t] = acts
+        ys_hist[:, t] = y
+        rf_hist[:, t] = rf
         tot_r += rf
         tot_o += ro
         if t < 8:
@@ -496,19 +725,9 @@ def _eval_stage_lock_model(
         ul_s1 |= (st_b == 1) & (rf > 0.25)
         ul_s2 |= (st_b == 2) & (rf > 0.25)
 
-    max_stage = env.stage.copy()
-    return {
-        "total_return": tot_r,
-        "opp_return": tot_o,
-        "early_auc": early_r / 8.0,
-        "reach_stage0_unlock": ul_s0.astype(np.float64),
-        "reach_stage1": (max_stage >= 1).astype(np.float64),
-        "reach_stage1_unlock": ul_s1.astype(np.float64),
-        "reach_stage2": (max_stage >= 2).astype(np.float64),
-        "reach_stage2_unlock": ul_s2.astype(np.float64),
-        "max_stage": max_stage.astype(np.float64),
-        "tier0_only": np.all(acts_hist == SL_ACT_S, axis=1).astype(np.float64),
-    }
+    return _sl_eval_outputs(
+        env, tot_r, tot_o, early_r, ul_s0, ul_s1, ul_s2, acts_hist, ys_hist, rf_hist
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -532,6 +751,8 @@ def _eval_stage_lock_baseline(method: str, *, horizon: int, n_eval: int, seed: i
     ul_s1 = np.zeros(n_eval, dtype=np.bool_)
     ul_s2 = np.zeros(n_eval, dtype=np.bool_)
     acts_hist = np.zeros((n_eval, horizon), dtype=np.int64)
+    ys_hist = np.zeros((n_eval, horizon), dtype=np.int64)
+    rf_hist = np.zeros((n_eval, horizon), dtype=np.float64)
 
     if method == "bayes_optimal":
         dp = ExactStageLockDP(max_tier=3)
@@ -547,6 +768,8 @@ def _eval_stage_lock_baseline(method: str, *, horizon: int, n_eval: int, seed: i
             st_b = env.stage.copy()
             obs, rf, ro, y = env.step(acts)
             acts_hist[:, t] = acts
+            ys_hist[:, t] = y
+            rf_hist[:, t] = rf
             tot_r += rf
             tot_o += ro
             if t < 8:
@@ -708,6 +931,8 @@ def _eval_stage_lock_baseline(method: str, *, horizon: int, n_eval: int, seed: i
             st_b = env.stage.copy()
             obs, rf, ro, y = env.step(acts)
             acts_hist[:, t] = acts
+            ys_hist[:, t] = y
+            rf_hist[:, t] = rf
             tot_r += rf
             tot_o += ro
             if t < 8:
@@ -743,8 +968,10 @@ def _eval_stage_lock_baseline(method: str, *, horizon: int, n_eval: int, seed: i
             acts = np.argmax(means + bonus + rng.uniform(0.0, 1e-9, size=means.shape), axis=-1).astype(np.int64)
             last_a = acts.copy()
             st_b = env.stage.copy()
-            obs, rf, ro, _y = env.step(acts)
+            obs, rf, ro, y = env.step(acts)
             acts_hist[:, t] = acts
+            ys_hist[:, t] = y
+            rf_hist[:, t] = rf
             tot_r += rf
             tot_o += ro
             if t < 8:
@@ -755,19 +982,9 @@ def _eval_stage_lock_baseline(method: str, *, horizon: int, n_eval: int, seed: i
     else:
         raise ValueError(f"Unknown baseline method: {method}")
 
-    max_stage = env.stage.copy()
-    return {
-        "total_return": tot_r,
-        "opp_return": tot_o,
-        "early_auc": early_r / 8.0,
-        "reach_stage0_unlock": ul_s0.astype(np.float64),
-        "reach_stage1": (max_stage >= 1).astype(np.float64),
-        "reach_stage1_unlock": ul_s1.astype(np.float64),
-        "reach_stage2": (max_stage >= 2).astype(np.float64),
-        "reach_stage2_unlock": ul_s2.astype(np.float64),
-        "max_stage": max_stage.astype(np.float64),
-        "tier0_only": np.all(acts_hist == SL_ACT_S, axis=1).astype(np.float64),
-    }
+    return _sl_eval_outputs(
+        env, tot_r, tot_o, early_r, ul_s0, ul_s1, ul_s2, acts_hist, ys_hist, rf_hist
+    )
 
 
 def _worker_fit(job: dict) -> dict:
@@ -794,6 +1011,28 @@ def _worker_fit(job: dict) -> dict:
     }
 
 
+# Two-sided 95% Student-t critical values t_{0.975, df}, df = 1..29 (exact to 6 d.p.)
+_T_CRIT_975 = (
+    12.706205, 4.302653, 3.182446, 2.776445, 2.570582, 2.446912, 2.364624, 2.306004, 2.262157,
+    2.228139, 2.200985, 2.178813, 2.160369, 2.144787, 2.131450, 2.119905, 2.109816, 2.100922,
+    2.093024, 2.085963, 2.079614, 2.073873, 2.068658, 2.063899, 2.059539, 2.055529, 2.051831,
+    2.048407, 2.045230,
+)
+_Z_CRIT_975 = 1.959964
+
+
+def seed_t_ci95(seed_diffs: np.ndarray) -> tuple[float, float]:
+    """Seed-level 95% t-interval on per-seed mean differences (df = n_seeds - 1; normal if n_seeds > 30)."""
+    d = np.asarray(seed_diffs, dtype=np.float64)
+    n = int(d.size)
+    if n < 2:
+        return float("nan"), float("nan")
+    crit = _Z_CRIT_975 if n > 30 else _T_CRIT_975[n - 2]
+    m = float(np.mean(d))
+    half = crit * float(np.std(d, ddof=1)) / math.sqrt(n)
+    return m - half, m + half
+
+
 def _verdict_with_floor_guard(
     a: np.ndarray,
     b: np.ndarray,
@@ -805,6 +1044,7 @@ def _verdict_with_floor_guard(
 ) -> dict:
     boot = hierarchical_paired_bootstrap(a, b, n_boot=n_boot, practical_threshold=delta, seed=seed)
     seed_diffs = np.mean(a - b, axis=1)
+    t_lo, t_hi = seed_t_ci95(seed_diffs)
     verdict = boot["verdict"]
     if floor_val is not None:
         if abs(float(np.mean(a)) - floor_val) < 0.25 and abs(float(np.mean(b)) - floor_val) < 0.25 and boot["tie_rate"] > 0.70:
@@ -812,6 +1052,8 @@ def _verdict_with_floor_guard(
     return {
         **boot,
         "verdict": verdict,
+        "seed_t_ci95_lo": t_lo,
+        "seed_t_ci95_hi": t_hi,
         "seeds_positive": int(np.sum(seed_diffs > 1e-6)),
         "seeds_negative": int(np.sum(seed_diffs < -1e-6)),
     }
@@ -1003,6 +1245,7 @@ def run_exp4b(cfg: dict, workers: int = 8) -> dict:
             "mean_max_stage": float(np.mean([np.mean(e["max_stage"]) for e in evs])),
             "tier0_only": float(np.mean([np.mean(e["tier0_only"]) for e in evs])),
             "seeds_reach_s2": int(sum(float(np.mean(e["reach_stage2_unlock"])) > 0.5 for e in evs)),
+            **{k: _agg_behavior(evs, k) for k in SL_BEHAVIOR_KEYS},
             "gate_y": float(gw[0]),
             "gate_r": float(gw[1]),
             "gate_noise1": float(gw[2]),

@@ -1,5 +1,5 @@
-track,contrast,n_seeds,n_episodes_per_seed,diff_mean,diff_median,seed_diff_sd,ci_low,ci_high,win_rate,tie_rate,loss_rate,practical_threshold,verdict,seeds_positive,seeds_negative
-r3_distractor,drqn_aux_discovery_minus_drqn_vanilla,5,512,7.499999999999998,10.399999999999999,2.591150806109129,5.510587890625,9.567124999999999,0.75,0.05,0.2,0.3,SUPPORTED_POS,5,0
-r3_distractor,drqn_aux_discovery_minus_drqn_aux_uniform,5,512,-0.4350000000000005,0.14999999999999858,3.4287661775046723,-3.055322265625,2.2586845703124996,0.5,0.05,0.45,0.3,INCONCLUSIVE,3,2
-r3_distractor,drqn_aux_discovery_minus_drqn_aux_yr,5,512,2.945,1.3999999999999986,6.681349975865655,-2.2711357421874996,8.11411328125,0.6,0.05,0.35,0.3,INCONCLUSIVE,3,2
-r3_distractor,drqn_aux_yr_minus_drqn_vanilla,5,512,4.555000000000001,5.850000000000001,4.441684646617767,0.9265175781249999,7.775742187499997,0.6,0.05,0.35,0.3,SUPPORTED_POS,4,1
+track,contrast,n_seeds,n_episodes_per_seed,diff_mean,diff_median,seed_diff_sd,ci_low,ci_high,win_rate,tie_rate,loss_rate,practical_threshold,verdict,seed_t_ci95_lo,seed_t_ci95_hi,seeds_positive,seeds_negative
+r3_distractor,drqn_aux_discovery_minus_drqn_vanilla,5,512,7.6949999999999985,11.8,4.39685256746232,4.0004941406249985,10.774792968749997,0.7,0.0,0.3,0.3,SUPPORTED_POS,2.2355866684260626,13.154413331573934,5,0
+r3_distractor,drqn_aux_discovery_minus_drqn_aux_uniform,5,512,-2.0200000000000005,-0.5500000000000007,3.592239900118031,-4.6732529296875,0.9769238281250001,0.25,0.1,0.65,0.3,INCONCLUSIVE,-6.480354787887545,2.440354787887544,1,3
+r3_distractor,drqn_aux_discovery_minus_drqn_aux_yr,5,512,-0.6750000000000002,0.0,1.1252777434926904,-1.6414150390625004,0.18327929687500005,0.3,0.25,0.45,0.3,INCONCLUSIVE,-2.072216809135158,0.7222168091351578,2,3
+r3_distractor,drqn_aux_yr_minus_drqn_vanilla,5,512,8.37,11.95,3.8026471043208834,4.959985351562499,11.21469140625,0.75,0.0,0.25,0.3,SUPPORTED_POS,3.648390171589858,13.09160982841014,5,0

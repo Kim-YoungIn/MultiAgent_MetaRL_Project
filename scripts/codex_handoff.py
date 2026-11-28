@@ -38,7 +38,7 @@ CLAUDE_ROLES = {
         "description": "Antigravity-Claude experimental design co-architect & scoped prototyper",
         "default_model": "claude-sonnet-5-5-high",
         "effort": "high",
-        "mode": "accept-edits",
+        "mode": "",
     },
     "claude_analyst": {
         "description": "Antigravity-Claude cross-study synthesis & mechanism analyst (read-only)",
@@ -294,8 +294,9 @@ def build_agy_command(
 
     cmd = [bin_path, "--sandbox", "--disable-slash-commands", "--output-format", output_fmt]
     if not is_report_only:
-        mode = str(role_meta.get("mode", "accept-edits"))
-        cmd.extend(["--mode", mode])
+        mode = str(role_meta.get("mode", "")).strip()
+        if mode:
+            cmd.extend(["--mode", mode])
     if chosen_model:
         cmd.extend(["--model", chosen_model])
     has_effort_suffix = any(chosen_model.endswith(f"-{lvl}") for lvl in ("low", "medium", "high", "xhigh", "max"))

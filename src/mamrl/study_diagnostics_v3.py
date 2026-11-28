@@ -10,8 +10,8 @@ Executes 4 pre-registered, near-zero-cost diagnostics without touching sealed re
 3. Diag 1C — Gate-0 Exact VoI Audit for Exp 2B & Exp 3B Symmetric Game Suites:
    Exact finite-rule-bank belief-partition DP against uniform partner opening at H=2, 4, 24.
 4. Diag 1D — 22-Action Exp 4 Arbitration (`structural_model_mb` on eps-greedy warmup data):
-   Unprivileged 8-cluster EM + learned-model full-horizon belief DP on the exact 4,320
-   eps-greedy warmup episodes of Exp 4, logging exact raw positive-tier event counts.
+   Unprivileged 8-cluster EM + learned-model full-horizon belief DP on 3,360 freshly
+   generated equal-budget warmup-distribution episodes, not archived replay data.
 
 Usage:
     PYTHONPATH=src .venv/bin/python -m mamrl.study_diagnostics_v3 --config configs/exp5a_diagnostics.json
@@ -24,6 +24,7 @@ import csv
 from datetime import datetime, timezone
 from functools import lru_cache
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -80,6 +81,37 @@ def _git_commit() -> str:
     except Exception:
         return "unknown"
 
+
+
+def _seed_t_interval(values: np.ndarray) -> tuple[float, float]:
+    """Two-sided Student-t interval over independent seed means (numerical quadrature)."""
+    values = np.asarray(values, dtype=np.float64)
+    n = len(values)
+    if n < 2:
+        return float("nan"), float("nan")
+    df = n - 1
+    norm = math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)) / math.sqrt(df * math.pi)
+    def cdf(x: float) -> float:
+        steps = 1024
+        dx = x / steps
+        def density(t: float) -> float:
+            return norm * (1 + t * t / df) ** (-(df + 1) / 2)
+        integral = density(0) + density(x)
+        integral += 4 * sum(density(i * dx) for i in range(1, steps, 2))
+        integral += 2 * sum(density(i * dx) for i in range(2, steps, 2))
+        return 0.5 + integral * dx / 3
+    lo, hi = 0.0, 1.0
+    while cdf(hi) < 0.975:
+        hi *= 2
+    for _ in range(45):
+        mid = (lo + hi) / 2
+        if cdf(mid) < 0.975:
+            lo = mid
+        else:
+            hi = mid
+    margin = ((lo + hi) / 2) * float(np.std(values, ddof=1)) / math.sqrt(n)
+    mean = float(np.mean(values))
+    return mean - margin, mean + margin
 
 # ---------------------------------------------------------------------------
 # Diag 1A: Full-Horizon PBVI Belief-DP for R3 under Observation Corruption d
@@ -322,6 +354,7 @@ def _rollout_mt_with_surprise(
     seed: int,
     threshold: float | None = None,
     min_switch_turn: int = 2,
+    sarsa_exp2a: bool = False,
 ) -> dict:
     """Roll out sealed mt_drqn_aux_yr checkpoint with optional unlearned surprise->S fallback switch."""
     rng = np.random.default_rng(seed)
@@ -334,10 +367,12 @@ def _rollout_mt_with_surprise(
         opp_cfg = OnlineOpponentConfig(
             kind=mode,
             regime="R3",
-            alpha=0.35,
-            gamma=0.50,
+            alpha=0.25 if sarsa_exp2a else 0.35,
+            gamma=0.75 if sarsa_exp2a else 0.50,
             epsilon=0.08,
-            warmup_steps=80,
+            temperature=0.45,
+            warmup_temperature=0.80,
+            warmup_steps=40 if sarsa_exp2a else 80,
             warmup_epsilon=1.0,
         )
         opp = make_online_opponent(opp_cfg, n_episodes, seed + 23)
@@ -418,9 +453,10 @@ def run_diag_1b(cfg: dict) -> tuple[list[dict], list[dict]]:
 
     conditions = [
         ("in_dist_qlearn_d0", "q_learning", 0.0),
-        ("ood_sarsa_d0", "expected_sarsa", 0.0),
+        ("ood_sarsa_qhp_d0", "expected_sarsa", 0.0),
         ("fixed_r3_d03", "fixed", 0.3),
         ("fixed_r3_d06", "fixed", 0.6),
+        ("ood_sarsa_exp2a_d0", "expected_sarsa", 0.0),
     ]
     variants = ("raw", "switch_p95", "switch_p99")
     eval_arrays: dict[tuple[str, str], list[np.ndarray]] = {(c[0], v): [] for c in conditions for v in variants}
@@ -452,6 +488,7 @@ def run_diag_1b(cfg: dict) -> tuple[list[dict], list[dict]]:
                     horizon=horizon,
                     seed=eval_seed,
                     threshold=thresh_map[v],
+                    sarsa_exp2a=(cname == "ood_sarsa_exp2a_d0"),
                 )
                 eval_arrays[(cname, v)].append(res["total_return"])
                 meta_stats[(cname, v)].append({
@@ -500,6 +537,8 @@ def run_diag_1b(cfg: dict) -> tuple[list[dict], list[dict]]:
                     "mean_diff": boot["diff_mean"],
                     "ci95_lo": boot["ci_low"],
                     "ci95_hi": boot["ci_high"],
+                    "seed_t_ci95_lo": _seed_t_interval(seed_diffs)[0],
+                    "seed_t_ci95_hi": _seed_t_interval(seed_diffs)[1],
                     "win_rate": boot["win_rate"],
                     "tie_rate": boot["tie_rate"],
                     "loss_rate": boot["loss_rate"],
@@ -628,8 +667,11 @@ def run_diag_1c() -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def run_diag_1d(seeds: list[int], horizon: int = 64, n_eval: int = 256) -> dict:
-    """Fit unprivileged 8-cluster EM + full-horizon learned belief DP on Exp 4's exact eps-greedy warmup data."""
-    n_warmup_eps = 90 * 48  # 4,320 episodes = exact warmup budget of Exp 4 DRQN!
+    """Fit on freshly generated equal-budget warmup-distribution data, not archived replay.
+
+    At horizon 64, 3,360 episodes equal Exp 4 warmup's 215,040 transitions.
+    """
+    n_warmup_eps = 70 * 48
     per_seed_rows = []
 
     for s in seeds:
@@ -751,6 +793,7 @@ def run_diag_1d(seeds: list[int], horizon: int = 64, n_eval: int = 256) -> dict:
         masks = np.full(n_eval, MB_FULL_BELIEF_MASK, dtype=np.int64)
         tot_r = np.zeros(n_eval, dtype=np.float64)
         acts_all = np.zeros((n_eval, horizon), dtype=np.int64)
+        rewards_all = np.zeros((n_eval, horizon), dtype=np.float64)
 
         for t in range(horizon):
             q_prev = eobs["prev_self_action"].copy()
@@ -761,6 +804,7 @@ def run_diag_1d(seeds: list[int], horizon: int = 64, n_eval: int = 256) -> dict:
             eobs, rf, _ro, y_obs = eval_env.step(acts)
             tot_r += rf
             acts_all[:, t] = acts
+            rewards_all[:, t] = rf
             # Update belief mask over learned clusters using observed y_obs at q_prev
             for i in range(n_eval):
                 new_m = 0
@@ -787,13 +831,18 @@ def run_diag_1d(seeds: list[int], horizon: int = 64, n_eval: int = 256) -> dict:
             "tier1_rate_late": float(np.mean(t_late == 1)),
             "tier2_rate_late": float(np.mean(t_late == 2)),
             "tier3_rate_late": float(np.mean(t_late == 3)),
+            "tier3_confirm_rate_late": float(np.mean((t_late == 3) & (rewards_all[:, 8:] > 0.25))),
         })
 
     return {
+        "warmup_data": "freshly generated equal-budget warmup-distribution episodes; not archived DRQN replay",
         "per_seed": per_seed_rows,
         "summary": {
             "mean_return": float(np.mean([r["mean_return"] for r in per_seed_rows])),
             "median_of_seed_means": float(np.median([r["mean_return"] for r in per_seed_rows])),
+            "seed_t_ci95_lo": _seed_t_interval([r["mean_return"] for r in per_seed_rows])[0],
+            "seed_t_ci95_hi": _seed_t_interval([r["mean_return"] for r in per_seed_rows])[1],
+            "mean_tier3_confirm_rate_late": float(np.mean([r["tier3_confirm_rate_late"] for r in per_seed_rows])),
             "mean_tier3_rate_late": float(np.mean([r["tier3_rate_late"] for r in per_seed_rows])),
             "mean_warmup_pos_t1": float(np.mean([r["warmup_pos_tier1_events"] for r in per_seed_rows])),
             "mean_warmup_pos_t2": float(np.mean([r["warmup_pos_tier2_events"] for r in per_seed_rows])),
@@ -801,6 +850,73 @@ def run_diag_1d(seeds: list[int], horizon: int = 64, n_eval: int = 256) -> dict:
             "seeds_above_tier0_floor": int(sum(r["mean_return"] > 15.0 for r in per_seed_rows)),
         },
     }
+
+
+@torch.no_grad()
+def run_diag_1e(cfg: dict) -> tuple[list[dict], list[dict]]:
+    """Evaluate fixed Exp 1 checkpoints under paired, evaluation-only interventions."""
+    seeds = [int(s) for s in cfg["seeds"]]
+    n_eval = int(cfg.get("n_eval_episodes", 512))
+    horizon = int(cfg.get("horizon", 24))
+    variants = ("full", "eval_mask_k4", "eval_reset_mem", "eval_mask_y_only", "eval_mask_r_only")
+    returns = {v: [] for v in variants}
+    behavior = {v: [] for v in variants}
+    for seed in seeds:
+        checkpoint = Path("runs/core_v3_sealed/fits") / f"R3_drqn_aux_yr_seed{seed}" / "checkpoint.pt"
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        net = RecurrentQNet(OBS_DIM, int(cfg.get("hidden_dim", 64)), N_ACTIONS)
+        net.load_state_dict(payload["state_dict"])
+        net.eval()
+        for variant in variants:
+            eval_seed = 88200 + seed * 17
+            env = VectorizedDelayedResponseEnv(regime="R3", batch_size=n_eval, horizon=horizon, seed=eval_seed)
+            theta = np.tile(np.arange(N_TYPES), n_eval // N_TYPES + 1)[:n_eval]
+            obs = env.reset(theta=theta)
+            h = torch.zeros((1, n_eval, net.hidden_dim), dtype=torch.float32)
+            total = np.zeros(n_eval)
+            actions = np.zeros((n_eval, horizon), dtype=np.int64)
+            for t in range(horizon):
+                enc_variant = "rl2_masked" if variant == "eval_mask_k4" else "rl2"
+                x = encode_obs_batch(obs, horizon=horizon, step_t=t, variant=enc_variant, mask_k=4)
+                if variant == "eval_mask_y_only":
+                    x[:, N_ACTIONS:N_ACTIONS + N_OPP_SYMBOLS] = 0
+                if variant == "eval_mask_r_only":
+                    x[:, N_ACTIONS + N_OPP_SYMBOLS] = 0
+                if variant == "eval_reset_mem":
+                    h.zero_()
+                q, h = net.step(torch.from_numpy(x).unsqueeze(1), h)
+                acts = torch.argmax(q, dim=-1).numpy().astype(np.int64)
+                obs, reward, _, _ = env.step(acts)
+                total += reward
+                actions[:, t] = acts
+            returns[variant].append(total)
+            behavior[variant].append({
+                "rep_explore": float(np.mean(actions[:, 1:4] == actions[:, :3])),
+                "rep_exploit": float(np.mean(actions[:, 4:] == actions[:, 3:-1])),
+                "open_probe_rate": float(np.mean((actions[:, 0] >= 1) & (actions[:, 0] <= 3))),
+            })
+    rows, contrasts = [], []
+    full = np.stack(returns["full"])
+    for variant in variants:
+        mat = np.stack(returns[variant])
+        q25, median, q75 = np.percentile(mat, [25, 50, 75])
+        rows.append({"variant": variant, "mean_return": float(np.mean(mat)),
+                     "seed_std": float(np.std(np.mean(mat, axis=1), ddof=1)),
+                     "median_return": float(median), "iqr_return": float(q75 - q25),
+                     **{key: float(np.mean([b[key] for b in behavior[variant]]))
+                        for key in ("rep_explore", "rep_exploit", "open_probe_rate")}})
+        if variant == "full":
+            continue
+        boot = hierarchical_paired_bootstrap(mat, full, n_boot=int(cfg.get("n_bootstrap", 10000)),
+                    practical_threshold=float(cfg.get("delta_return", 0.30)), seed=1234)
+        diffs = np.mean(mat - full, axis=1)
+        lo, hi = _seed_t_interval(diffs)
+        contrasts.append({"contrast": variant + "_minus_full", "mean_diff": boot["diff_mean"],
+            "ci95_lo": boot["ci_low"], "ci95_hi": boot["ci_high"],
+            "seed_t_ci95_lo": lo, "seed_t_ci95_hi": hi,
+            "win_rate": boot["win_rate"], "tie_rate": boot["tie_rate"], "loss_rate": boot["loss_rate"],
+            "seeds_positive": int(np.sum(diffs > 1e-6)), "n_seeds": len(seeds), "verdict": boot["verdict"]})
+    return rows, contrasts
 
 
 def run_all_diagnostics(cfg: dict) -> dict:
@@ -821,9 +937,13 @@ def run_all_diagnostics(cfg: dict) -> dict:
     print("[Diag 1D] Running unprivileged structural_model_mb arbitration on 22-action Exp 4 warmup data...", flush=True)
     d1d = run_diag_1d(seeds=seeds, horizon=64, n_eval=256)
 
+    print("[Diag 1E] Running same-checkpoint evaluation-only memory and feedback ablations...", flush=True)
+    d1e_rows, d1e_contrasts = run_diag_1e(cfg)
+
     wall_s = time.perf_counter() - t0
     summary = {
         "study_id": cfg["study_id"],
+        "config": cfg,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": _git_commit(),
         "wall_seconds": round(wall_s, 2),
@@ -832,10 +952,12 @@ def run_all_diagnostics(cfg: dict) -> dict:
         "diag_1b_surprise_switch_contrasts": d1b_contrasts,
         "diag_1c_sym_semantic_gate0": d1c,
         "diag_1d_exp4_structural_arbitration": d1d,
+        "diag_1e_memory_ablation": d1e_rows,
+        "diag_1e_memory_contrasts": d1e_contrasts,
     }
 
     for target_key in ("output_dir", "results_dir"):
-        if target_key not in cfg:
+        if target_key not in cfg or (target_key == "output_dir" and os.environ.get("MAMRL_RESULTS_ONLY") == "1"):
             continue
         root = Path(cfg[target_key])
         _atomic_write_json(root / "summary.json", summary)
@@ -844,6 +966,8 @@ def run_all_diagnostics(cfg: dict) -> dict:
         _write_csv(root / "tables" / "diag1b_surprise_contrasts.csv", d1b_contrasts)
         _write_csv(root / "tables" / "diag1c_sym_semantic_gate0.csv", d1c)
         _write_csv(root / "tables" / "diag1d_exp4_structural_arbitration.csv", d1d["per_seed"])
+        _write_csv(root / "tables" / "diag1e_memory_ablation.csv", d1e_rows)
+        _write_csv(root / "tables" / "diag1e_memory_contrasts.csv", d1e_contrasts)
 
     print(f"[DONE] Exp 5A diagnostics finished in {wall_s:.1f}s -> {cfg.get('results_dir')}", flush=True)
     return summary

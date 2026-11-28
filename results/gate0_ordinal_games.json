@@ -1,0 +1,375 @@
+{
+  "config": {
+    "families": [
+      "trust_ladder",
+      "grim_public_goods",
+      "stag_escalation"
+    ],
+    "horizons": [
+      4,
+      8,
+      16,
+      48
+    ],
+    "reset_after_turn": [
+      4,
+      8
+    ],
+    "seed": null,
+    "arithmetic": "exact Fraction",
+    "tie_break": "smallest action"
+  },
+  "git_commit": "adc5d422e0810d06a64083566a12b93dec6145c5",
+  "results": {
+    "trust_ladder": {
+      "4": {
+        "bayes_optimal": "4/5",
+        "greedy_myopic": "4/5",
+        "best_blind_open_loop": "4/5",
+        "clairvoyant": "159/80",
+        "voi": "0",
+        "optimal_opening": 0,
+        "greedy_opening": 0,
+        "must_change_opening": false,
+        "opening_margin": "0",
+        "belief_node_count": 155,
+        "types_with_positive_voi": {
+          "count": 0,
+          "total": 8,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "8": {
+        "bayes_optimal": "47/20",
+        "greedy_myopic": "8/5",
+        "best_blind_open_loop": "8/5",
+        "clairvoyant": "101/20",
+        "voi": "3/4",
+        "optimal_opening": 2,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "17/40",
+        "belief_node_count": 661,
+        "types_with_positive_voi": {
+          "count": 3,
+          "total": 8,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "81/10",
+            "33/10",
+            "41/10",
+            "-19/10",
+            "-19/10",
+            "-19/10",
+            "-19/10",
+            "-19/10"
+          ]
+        }
+      },
+      "16": {
+        "bayes_optimal": "329/40",
+        "greedy_myopic": "16/5",
+        "best_blind_open_loop": "16/5",
+        "clairvoyant": "229/20",
+        "voi": "201/40",
+        "optimal_opening": 3,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "9/16",
+        "belief_node_count": 1701,
+        "types_with_positive_voi": {
+          "count": 5,
+          "total": 8,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "35/2",
+            "31/2",
+            "10",
+            "6",
+            "2",
+            "-18/5",
+            "-18/5",
+            "-18/5"
+          ]
+        }
+      },
+      "48": {
+        "bayes_optimal": "67/2",
+        "greedy_myopic": "48/5",
+        "best_blind_open_loop": "48/5",
+        "clairvoyant": "741/20",
+        "voi": "239/10",
+        "optimal_opening": 1,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "3/5",
+        "belief_node_count": 5861,
+        "types_with_positive_voi": {
+          "count": 6,
+          "total": 8,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "303/5",
+            "571/10",
+            "341/10",
+            "163/5",
+            "101/10",
+            "73/10",
+            "-53/10",
+            "-53/10"
+          ]
+        },
+        "continuous_minus_restored": {
+          "4": "7/10",
+          "8": "11/10"
+        }
+      }
+    },
+    "grim_public_goods": {
+      "4": {
+        "bayes_optimal": "74/15",
+        "greedy_myopic": "2",
+        "best_blind_open_loop": "24/5",
+        "clairvoyant": "28/5",
+        "voi": "2/15",
+        "optimal_opening": 2,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "13/5",
+        "belief_node_count": 127,
+        "types_with_positive_voi": {
+          "count": 2,
+          "total": 6,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "3/5",
+            "0",
+            "0",
+            "0",
+            "2/5",
+            "-1/5"
+          ]
+        }
+      },
+      "8": {
+        "bayes_optimal": "167/15",
+        "greedy_myopic": "18/5",
+        "best_blind_open_loop": "152/15",
+        "clairvoyant": "12",
+        "voi": "1",
+        "optimal_opening": 2,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "26/5",
+        "belief_node_count": 339,
+        "types_with_positive_voi": {
+          "count": 3,
+          "total": 6,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "18/5",
+            "-1/5",
+            "-1/5",
+            "-1/5",
+            "9/5",
+            "6/5"
+          ]
+        }
+      },
+      "16": {
+        "bayes_optimal": "71/3",
+        "greedy_myopic": "34/5",
+        "best_blind_open_loop": "104/5",
+        "clairvoyant": "124/5",
+        "voi": "43/15",
+        "optimal_opening": 2,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "158/15",
+        "belief_node_count": 763,
+        "types_with_positive_voi": {
+          "count": 3,
+          "total": 6,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "42/5",
+            "-1/5",
+            "-1/5",
+            "-1/5",
+            "5",
+            "22/5"
+          ]
+        }
+      },
+      "48": {
+        "bayes_optimal": "369/5",
+        "greedy_myopic": "98/5",
+        "best_blind_open_loop": "952/15",
+        "clairvoyant": "76",
+        "voi": "31/3",
+        "optimal_opening": 2,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "478/15",
+        "belief_node_count": 2459,
+        "types_with_positive_voi": {
+          "count": 3,
+          "total": 6,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "138/5",
+            "-1/5",
+            "-1/5",
+            "-1/5",
+            "89/5",
+            "86/5"
+          ]
+        },
+        "continuous_minus_restored": {
+          "4": "-3/10",
+          "8": "-1/10"
+        }
+      }
+    },
+    "stag_escalation": {
+      "4": {
+        "bayes_optimal": "4/5",
+        "greedy_myopic": "4/5",
+        "best_blind_open_loop": "4/5",
+        "clairvoyant": "11/10",
+        "voi": "0",
+        "optimal_opening": 0,
+        "greedy_opening": 0,
+        "must_change_opening": false,
+        "opening_margin": "0",
+        "belief_node_count": 123,
+        "types_with_positive_voi": {
+          "count": 0,
+          "total": 12,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "8": {
+        "bayes_optimal": "44/15",
+        "greedy_myopic": "8/5",
+        "best_blind_open_loop": "11/5",
+        "clairvoyant": "247/60",
+        "voi": "11/15",
+        "optimal_opening": 1,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "7/12",
+        "belief_node_count": 426,
+        "types_with_positive_voi": {
+          "count": 5,
+          "total": 12,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "12/5",
+            "12/5",
+            "12/5",
+            "-16/5",
+            "0",
+            "0",
+            "12/5",
+            "0",
+            "0",
+            "12/5",
+            "0",
+            "0"
+          ]
+        }
+      },
+      "16": {
+        "bayes_optimal": "10",
+        "greedy_myopic": "16/5",
+        "best_blind_open_loop": "31/5",
+        "clairvoyant": "781/60",
+        "voi": "19/5",
+        "optimal_opening": 1,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "4/5",
+        "belief_node_count": 1174,
+        "types_with_positive_voi": {
+          "count": 7,
+          "total": 12,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "36/5",
+            "36/5",
+            "36/5",
+            "-18/5",
+            "-24/5",
+            "0",
+            "16/5",
+            "28/5",
+            "0",
+            "18",
+            "28/5",
+            "0"
+          ]
+        }
+      },
+      "48": {
+        "bayes_optimal": "1499/30",
+        "greedy_myopic": "48/5",
+        "best_blind_open_loop": "111/5",
+        "clairvoyant": "109/2",
+        "voi": "833/30",
+        "optimal_opening": 1,
+        "greedy_opening": 0,
+        "must_change_opening": true,
+        "opening_margin": "11/10",
+        "belief_node_count": 4182,
+        "types_with_positive_voi": {
+          "count": 9,
+          "total": 12,
+          "definition": "selected Bayes policy return minus selected optimal blind policy return per type",
+          "gains": [
+            "26",
+            "26",
+            "26",
+            "-18/5",
+            "-26/5",
+            "-34/5",
+            "144/5",
+            "114/5",
+            "88/5",
+            "378/5",
+            "333/5",
+            "297/5"
+          ]
+        },
+        "continuous_minus_restored": {
+          "4": "58/15",
+          "8": "179/30"
+        }
+      }
+    }
+  }
+}

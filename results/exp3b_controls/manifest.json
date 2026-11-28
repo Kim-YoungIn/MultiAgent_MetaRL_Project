@@ -1,0 +1,105 @@
+{
+  "config": {
+    "study_id": "exp3b_controls",
+    "output_dir": "runs/exp3b_controls",
+    "results_dir": "results/exp3b_controls",
+    "existing_dir": "runs/exp3b_equivariant_semantic",
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005
+    ],
+    "n_iters": 300,
+    "warmup_iters": 45,
+    "workers": 6,
+    "batch_episodes": 64,
+    "horizon": 24,
+    "gamma": 1.0,
+    "lr": 0.003,
+    "n_eval_episodes": 512,
+    "eval_seed_base": 99000,
+    "n_bootstrap": 10000,
+    "delta_return": 0.3,
+    "conditions": {
+      "onehot_aux_yr_s128": {
+        "arch": "onehot",
+        "hidden_dim": 128
+      },
+      "onehot_aux_yr_aug": {
+        "arch": "onehot",
+        "hidden_dim": 64,
+        "augment": true
+      },
+      "onehot_aux_yr_s128_aug": {
+        "arch": "onehot",
+        "hidden_dim": 128,
+        "augment": true
+      },
+      "equiv_aux_yr_masked": {
+        "arch": "equivariant",
+        "hidden_dim": 32,
+        "feedback": "masked"
+      },
+      "equiv_prior_only": {
+        "arch": "equivariant",
+        "hidden_dim": 32,
+        "feedback": "prior",
+        "aux_mode": "none"
+      }
+    }
+  },
+  "existing_checkpoints": {
+    "equiv_aux_yr_n4_b1_seed1001": {
+      "path": "runs/exp3b_equivariant_semantic/fits/equiv_aux_yr_n4_b1_seed1001/checkpoint.pt",
+      "sha256": "8081d1d8f8b81ac286b008e98f247909da8a864d235bec514f54df23b94a802a"
+    },
+    "equiv_aux_yr_n4_b1_seed1002": {
+      "path": "runs/exp3b_equivariant_semantic/fits/equiv_aux_yr_n4_b1_seed1002/checkpoint.pt",
+      "sha256": "16cb003b159cfdad4f15c2658fcc09ed790fc82b9f6ed2536da2df4cf3e9f4f9"
+    },
+    "equiv_aux_yr_n4_b1_seed1003": {
+      "path": "runs/exp3b_equivariant_semantic/fits/equiv_aux_yr_n4_b1_seed1003/checkpoint.pt",
+      "sha256": "ad1c5d678a0fbac9365cdfc1b99656c00e10e730b5cd2e56172317b134bc0f29"
+    },
+    "equiv_aux_yr_n4_b1_seed1004": {
+      "path": "runs/exp3b_equivariant_semantic/fits/equiv_aux_yr_n4_b1_seed1004/checkpoint.pt",
+      "sha256": "a733a44707f2cd4385881aebcabb7493c2e8decd9c89f7a55a7c2361a5676d29"
+    },
+    "equiv_aux_yr_n4_b1_seed1005": {
+      "path": "runs/exp3b_equivariant_semantic/fits/equiv_aux_yr_n4_b1_seed1005/checkpoint.pt",
+      "sha256": "cf7c695b83701cb5566b895a39e5648f701a57943bdec230f96aa14f7152b295"
+    },
+    "onehot_aux_yr_n4_b1_seed1001": {
+      "path": "runs/exp3b_equivariant_semantic/fits/onehot_aux_yr_n4_b1_seed1001/checkpoint.pt",
+      "sha256": "a65085634ca80c2eec29af5ad974e3681e100970b09437440a5672ebcb4cf9d9"
+    },
+    "onehot_aux_yr_n4_b1_seed1002": {
+      "path": "runs/exp3b_equivariant_semantic/fits/onehot_aux_yr_n4_b1_seed1002/checkpoint.pt",
+      "sha256": "1bf1b4bdc1f20dec841f404ed4936f17562ddea3f43414a8b2fde244da754a4e"
+    },
+    "onehot_aux_yr_n4_b1_seed1003": {
+      "path": "runs/exp3b_equivariant_semantic/fits/onehot_aux_yr_n4_b1_seed1003/checkpoint.pt",
+      "sha256": "c843692ab4e338a0a9846f4158427f7b53d6b2efc7872f75fb87c95425403887"
+    },
+    "onehot_aux_yr_n4_b1_seed1004": {
+      "path": "runs/exp3b_equivariant_semantic/fits/onehot_aux_yr_n4_b1_seed1004/checkpoint.pt",
+      "sha256": "99395b1fc1a26d3b4aa6989f73e9140b848f0613c809839439094ae6ddc36605"
+    },
+    "onehot_aux_yr_n4_b1_seed1005": {
+      "path": "runs/exp3b_equivariant_semantic/fits/onehot_aux_yr_n4_b1_seed1005/checkpoint.pt",
+      "sha256": "f370f6955aacce93e255e43015e48273b133ce4994bc5154e0434aa4637605b2"
+    }
+  },
+  "git_commit": "adc5d42",
+  "timestamp_utc": "2026-11-28T06:35:07.179237+00:00",
+  "torch": "2.14.1+cu130",
+  "numpy": "2.5.4",
+  "python": "3.14.4",
+  "parameter_counts": {
+    "onehot_64": 15389,
+    "onehot_128": 55325,
+    "equivariant_32": 14307
+  }
+}

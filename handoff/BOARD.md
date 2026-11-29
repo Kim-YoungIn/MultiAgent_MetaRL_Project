@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | *(empty)* | — | — | — | — | — | — |
 
-## Completed & Sealed Task Archive (`TASK-001`–`TASK-029`, all `REVIEWED`)
+## Completed & Sealed Task Archive (`TASK-001`–`TASK-030`, all `REVIEWED`)
 
 | Milestone Phase | Tasks | Sealed Outputs (in `results/` & git history) |
 |---|---|---|
@@ -21,7 +21,7 @@
 | Higher-Order Bilevel, Forensics & MAML | `TASK-019`–`TASK-022` | `u3_bilevel_aux` (FD `<= 4.41e-6`), `forensic_audit`, `u3b_maml_vs_incontext` (FD `5.00e-10`) |
 | Cross-Project Bridges & Reinforcements | `TASK-023`–`TASK-025` | `forced_bridge`, `equiv_maml_ablation` (FD `3.60e-10`, 2×2 dissection), `review_reinforcements` (Layer 2, trajectories, VoI $\eta$, Exp 4 same-replay) |
 | Stage 1 Novel Algorithm (`Equiv-Untie MAML2`) | `TASK-026`–`TASK-027` | `equiv_untie_maml` (Part A private-label 2×2 audit + Part B `equiv_untie_maml2` / `equiv_untie_head_maml2` / `slot_unshared_maml2`, float64 FD `<1e-7`, Opponent-Restored CRN) |
-| Stage 2 Zero-Extra-Param CCS Utilization | `TASK-028`–`TASK-029` | `ccs_utilization` (Track 1 `R3` DRQN/PPO + Layer 2 `oracle_dp`, Track 2 `Exp 4` identical-SHA offline replay, Track 3 `Exp 6A` `F1`/`F3` safety control) |
+| Stage 2 CCS Utilization & Follow-up | `TASK-028`–`TASK-030` | `ccs_utilization` + `ccs_followup` (`R3 N=10` expansion, `Exp 4` identical-SHA null, `Exp 6A F1` zero-retrain `x=3` abandonment & partner-restored persistence audit) |
 
 ## Lead-Owned Protected Paths (Never Modified by Collaborators)
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/SPEC.md`, `PROGRESS.md`, `handoff/BOARD.md`

@@ -1,0 +1,16 @@
+{
+  "study_id": "ccs_followup",
+  "base_config": "configs/ccs_utilization.json",
+  "base_runs_dir": "runs/ccs_utilization",
+  "output_dir": "runs/ccs_followup",
+  "results_dir": "results/ccs_followup",
+  "f1_seeds": [1001, 1002, 1003, 1004, 1005],
+  "r3_base_seeds": [1001, 1002, 1003, 1004, 1005],
+  "r3_extra_seeds": [1006, 1007, 1008, 1009, 1010],
+  "workers": 8,
+  "n_eval_episodes": 512,
+  "eval_seed_base": 99600,
+  "n_bootstrap": 10000,
+  "bootstrap_seed": 88402,
+  "delta_return": 0.3
+}

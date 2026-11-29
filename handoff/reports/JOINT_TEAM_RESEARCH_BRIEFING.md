@@ -1,21 +1,21 @@
 # 팀 통합 연구 브리핑 — 메타 강화학습은 무엇을 학습해야 새로운 과제에 적응할 수 있는가?
 
-- **작성일:** 2026-11-29 (독립 검토 `JOINT_TEAM_RESEARCH_REVIEW_2026-11-29.md` 반영 · `MultiAgent_MetaRL` 19개 봉인 연구 기준)
-- **통합 대상:** `memory-MARL` (`5988067`, 단일 에이전트 콤보·명시적 메모리 기전 연구) × `MultiAgent_MetaRL_Project` (`ecdd2fb` + 최신 2건 보강 연구 `equiv_maml_ablation`, `review_reinforcements`)
-- **목적:** 두 팀원이 초기 프로포절(H1: 다양성, H2: 재사용 가능한 상호작용 패턴)에서 출발해 독립적으로 축적한 성과를 **어느 한쪽에 편향되지 않은 대등한 분석 틀**로 정리하고, 공통 주장·독자적 성과·증거 상태·5쪽 보고서 및 5분 발표 구성을 확정하기 위한 논의 문서.
+- **작성일:** 2026-11-29 (독립 검토 `JOINT_TEAM_RESEARCH_REVIEW_2026-11-29.md` + Stage 1 `equiv_untie_maml` + Stage 2 `ccs_utilization` 반영 · `MultiAgent_MetaRL` 21개 봉인 연구 기준)
+- **통합 대상:** `memory-MARL` (`5988067`, 단일 에이전트 콤보·메모리) × `MultiAgent_MetaRL` (21개 봉인 연구, `docs/REFERENCES.md` 48편)
+- **목적:** 초기 프로포절(H1 다양성, H2 재사용 구조)에서 발전한 두 프로젝트 성과를 대등한 틀로 통합하고 5쪽 보고서·5분 발표 구성을 확정.
 
 ---
 
 ## 1. 통합 연구 질문 및 핵심 명제 (Thesis)
 
-> **통합 제목(안):** *What Must Meta-RL Learn to Adapt? Experience Utilization, Factored Relational Structure, and Adaptation Boundaries in Single- and Multi-Agent Repeated Tasks*
+> **제목(안):** *What Must Meta-RL Learn to Adapt? Experience Utilization, Factored Relational Structure, and Adaptation Boundaries in Single- and Multi-Agent Repeated Tasks*
 >
-> **통합 질문:** *"메타러닝을 통해 학습한 사전지식과 경험 처리 방식은 언제 새로운 과제에서 적응을 가속하고, 언제 오히려 방해하는가? 그리고 유효한 경험 기반 적응과 구조적 일반화를 가능하게 하는 구성 요소와 작동 경계는 무엇인가?"*
+> **질문:** *"메타러닝의 사전지식과 경험 처리 방식은 언제 새로운 과제 적응을 가속하고 언제 방해하는가? 유효한 경험 활용과 구조적 일반화의 조건·경계는 무엇인가?"*
 
-### 핵심 결론 (3문장 요약)
-1. **조건부 가속과 공통 실패 역설:** 두 독립 연구 모두 실험 환경에서 메타러닝의 보편적 우위가 성립하지 않음을 보였으며, 제한된 예산의 경험 재사용(`memory-MARL`)이나 능동 탐색(`MultiAgent_MetaRL`)에서는 뚜렷한 성공을 거두면서도 **충분한 정보가 포함된 경험이 주어지거나 메모리/피드백 접근이 활성화되었을 때 오히려 학습된 경험 처리 방식이 적응을 저해하는 현상**을 동일 체크포인트 개입으로 직접 진단했다.
-2. **행동별 분리 관계 표상과 대칭 깨기 자유도:** 두 연구는 독립적으로 절대 행동 ID 의존을 낮추는 관계적 표현(`Action-Relative` / `Equivariant`)으로 발전했다. 최신 2×2 기전 절개(`equiv_maml_ablation`) 결과, 멀티에이전트 미학습 게임 일반화의 주력은 **행동별 분리 슬롯 메모리 + 관계 풀링(`slot_unshared_pool_aug`, 4개 스위트 모두 `5/5` 우위)**이며, 엄격한 $S_4$ 가중치 공유는 `in_dist/unseen_perm`과 파라미터 효율(`4×`)을 높이는 대신 **자기대전 대칭 깨기와 2차 MAML 가중치 분화까지 구조적으로 제약**한다는 트레이드오프가 확인되었다.
-3. **공통 범위와 독자적 기여의 분리:** 경험의 획득, 저장·선별, 표현, 활용, 상호 조정은 서로 독립적인 병목이며, 단일 에이전트의 내부 기전(메모리 writer·조회·shortcut)과 멀티에이전트의 규범적 기준(Oracle VoI $\eta$, 다양성/정합성, 비정상 상대, 2차 메타 최적화)이 상호보완적으로 메타러닝의 작동 경계를 규정한다.
+### 핵심 결론 (3문장)
+1. **조건부 가속과 공통 실패 역설:** 두 연구 모두 메타러닝의 보편적 우위가 없음을 보였으며, 제한 예산 재사용(`memory-MARL`)·능동 탐색(`MultiAgent_MetaRL`)에서 성공하면서도 **충분한 정보가 주어지거나 메모리/피드백이 열렸을 때 오히려 학습된 처리 방식이 적응을 저해하는 역설**을 동일 체크포인트 개입으로 진단했다.
+2. **행동별 분리 관계 표상과 대칭 깨기 자유도:** 두 연구는 절대 행동 ID 의존을 낮추는 관계적 표현(`Action-Relative` / `Equivariant`)으로 수렴했다. 2×2 절개(`equiv_maml_ablation`)와 사설 라벨 감사(`equiv_untie_maml`)는 일반화 주력이 **슬롯 분리+풀링**이나 공유 라벨 1위(`slot_unshared_pool_aug`)도 사설 라벨에서 관습 붕괴(`-12.79`)를 겪고, 외곽 $S_4$ 공유 + 내적 슬롯 untying(`Equiv-Untie MAML2`)이 `equiv_maml2` 정체를 돌파함을 보였다.
+3. **공통 범위와 독자 기여 분리:** 경험의 획득·저장·표현·활용·상호 조정은 독립적 병목이며, 단일 에이전트 내부 기전(메모리 writer·조회·shortcut)과 멀티에이전트 규범 기준(Oracle VoI $\eta$, 다양성, 비정상 상대, 2차 메타 최적화)이 상호보완적으로 작동 경계를 규정한다.
 
 ---
 
@@ -43,6 +43,7 @@
    - **`memory-MARL` (6 LOOR × 3 seed 집계, 예: `AB` 제외):** 10턴 강제 성공 후 올바른 기억 조회 **`100%`**에도 완료 상태 정답 completion 확률 **`0.35%`**, 학습된 대체 completion **`99.49%`**. 고정 query 기억 교체 진단에서 모든 규칙 학습 모델(`63.8%`, 교체 반응 `+27.9%p`)·두 완료 행동 학습 starter(`62.2%`, `+24.9%p`)와 달리 제외된 completion 기억에서는 **`2.55%` (`-0.14%p`)**에 머물러 **starter–completion shortcut**을 내부 기전으로 직접 특정.
    - **`MultiAgent_MetaRL` (`R3` Layer 2 5×5 교차 활용, `N=10`):** `oracle_dp`가 `k4_rule_id = 100%` 4턴 궤적을 수집해 넘겨줘도 `rl2_ppo_691k`는 후반 공략률 **`0.0%`**, 안전 행동 `S` **`100%`** (`oracle_continuation_gap = 14.52`, 10/10 시드 — *단, 강제 궤적은 PPO에 분포 외 입력 가능성 유보*). 또한 `oracle_dp` 수집 고정 시 `aux_yr (18.16, gap 0.36)` vs `vanilla (15.00, gap 3.52)` 차이는 **`+3.16` (`t-CI [+0.15, +6.17]`)**인 반면 수집기 차이는 `+0.47`에 불과해, **`Aux(y,r)` 우위의 약 87%가 탐색이 아닌 내부 활용/표현 이득**임을 분리 입증.
    - **`Exp 4` 동일 SHA-256 Replay 감사 (`215,040` 전이, 5/5 시드):** 모든 시드 버퍼에 8개 Tier-3 해답이 전부 포함(`410–454`회)되어 있으며, 정확히 같은 바이트의 버퍼로 비특권 `StructuralPlanner`는 **`114.42`**(3/5 정확 `120.625`)를 추출한 반면 오프라인 `drqn_vanilla/aux_yr`는 5/5 시드 **`12.80` (`\eta = 0.000`)**에 고착.
+   - **Stage 2 CCS 활용 손실 (`ccs_utilization`, `N=5`, Codex `TASK-028`/`029`):** 추가 파라미터·환경 레이블 없는 `CCS-DiffTD`/`CCS-MI` 검증 결과: (a) `R3` DRQN은 방향성 개선(`oracle_post_k 12.70→15.47/15.40/15.91`, gap `5.78→2.57`, match `61.5%→81.5%`, safe `34.6%→12.7%`)이나 `N=5` `INCONCLUSIVE`, `aux_yr(18.44)` 대비 `-2.53` (`0/5` `SUPPORTED_NEG`); (b) `R3` PPO(`4.80/4.00`, `0%`) 및 동일 SHA `Exp 4` 오프라인 DRQN(`12.80`, `T3=0%`)은 정확 `RESOLVED_NULL`; (c) `Exp 6A` `F3` 붕괴 없음(`29.18–29.94`, med `34.80`), 단 `F1`에서 `ccs_difftd`/`aux_yr`만 평탄 평균(`26.05/25.62`) 속 중앙값(`17.15→6.30`)·상대보상(`57.71→38.42/39.35`) 급락(`ccs_mi`는 `16.70/56.10` 유지).
 2. **동일 체크포인트 개입 역설 (`Memory OFF` ↔ `Early-Mask` & `Layer 2 F3`):**
    - **`memory-MARL`:** 동일 가중치 `G Hypernetwork`에서 최초 성공 전 memory read만 끄자(`Memory OFF`) 미학습 콤보 발견률이 **`11.46% → 58.68%`**로 급등(정책 엔트로피 `0.488→0.786`).
    - **`MultiAgent_MetaRL`:** `F3×SARSA` 동일 체크포인트 `drqn_vanilla`에서 초기 8턴 피드백만 가리면 **`41.46 → 55.10` (`+13.64`, 5/5 시드, `t-CI [+6.84, +20.45]`)** 상승(`aux_yr`는 평균 `+6.28`이나 `t-CI` 0 포함, 중앙값 개선은 별도 구분; 반면 `F1`에서는 `-17.39`, 5/5 하락). `Exp 6A F3` Layer 2 4×4 행렬에서도 `masked/prior_only`의 차분한 8턴 prefix를 `aux_yr`에 넘기면 **`20.69 → 27.88 / 27.94`**로 행렬 전체 최고점 도달. *(두 개입 모두 가중치는 유지한 평가 개입이며, 학습 가능한 게이팅의 성공 자체를 검증한 것은 아님을 명시.)*
@@ -69,6 +70,9 @@
 2. **2차 메타 최적화의 가능성과 구조적 상호작용 (`U3-A`, `U3-B`, 후보 2 `equiv_maml_ablation`):**
    - **`U3-A` Bilevel 보조 목표:** `M=1`은 `R3`에서 1차 코사인 대비 `+3.14`, `6B` 패밀리 게이트 JS `13×` 개선; `M=2` HVP는 이동 타깃 TD 환경에서 외곽 기울기 SNR 반감(`val_td_return_corr = +0.71~+0.86`).
    - **후보 2 (`Equiv-MAML2` vs `OneHot-MAML2`, float64 FD `3.60e-10`):** 리뷰 §9의 수학적 예측을 실증 확인 — $S_4$ 가중치 공유 공간 내부의 2차 MAML 경사 하강은 `dual_eq_battle` 자기대전 대칭을 전혀 깨지 못함(`equiv_maml2`: `K=0 12.88 → K=8 12.85`, `-0.03`), 반면 **비공유 가중치의 `OneHot-MAML2`는 `K=1` 단 1에피소드 만에 대칭을 깨고 `9.19 → 25.99 → 26.58` (`+17.39`, `0/5` `SUPPORTED_NEG` for `equiv − onehot`)으로 급등**! (단, 184k 예산 MAML들은 vs UCB에서 460k 혼합상대 훈련 `Equiv 15.07` / `UCB 21.02`에 미달.)
+   - **Stage 1 `Equiv-Untie MAML2` & 사설 라벨 감사 (`equiv_untie_maml`, FD `<1e-7`, Opponent-Restored CRN, `N=5`, Codex `TASK-026`/`027`):**
+     - **Part A (사설 라벨 반전):** 공유 라벨 1위 `slot_unshared_pool_aug (29.46)`가 사설 라벨에서 **`16.67` (`-12.79`, `equiv_pool 22.41`에 `0/5`)**로 하락해 슬롯 관습 의존을 입증; **`equiv_shared_nopool (7.1k)`**이 사설 라벨 **`26.46`**(med `30.80`) 1위·1턴 큐 **`52.80` (`100%`, `5/5`)** 달성 (`onehot_s128_aug 6.31`).
+     - **Part B (`Equiv-Untie MAML2`, 추가 파라미터 0):** `vs UCB`에서 `equiv_maml2` 정체(`unseen_params 3.43→2.66`)를 돌파(`unseen_params K=1 +1.74`·`K=4 +2.74`, `unseen_family K=8` `head +2.00`, 모두 `5/5` `SUPPORTED_POS`; `K=0` vs `onehot` `+2.86..+3.30`; 단 12셀 모두 `ucb_vs_ucb` 미만). `dual_eq_battle` 공유 라벨에서 `equiv_untie_head_maml2`(`gru_div=0, head_div=0.044`)가 `11.60→20.08→18.98`(`+5.73` vs `equiv`, `5/5`)로 4× `slot_unshared`와 대등(`onehot 24.93` 미만); 사설 라벨은 `onehot` 붕괴(`-17.04→-14.71`), `equiv_untie/head`는 `K=1` 반등(`9.17/10.06`) 후 `K=4,8` 비정상 오적응(`1.20/1.43`, `7.85/4.84`).
 3. **10개 벤치마크 통합 VoI 실현률 $\eta$ 지도 (`unified_voi_eta_table.csv`):**
    - `R0/R1 (1.000)` → `R3 N=10 (0.968)` → `Stage-Lock P2 (safe proxy 0.898)` → `U4 d=0.3 (0.799)` → `Exp 6A F1 (0.633)` → `Exp 6A F3 (0.204)` → `U4 d=0.6 (0.037)` → `Exp 4 Multi-Barrier (0.000)`.
 
@@ -91,7 +95,9 @@
 
 ---
 
-## 5. 본 저장소 봉인 근거 파일 (총 19개 연구)
+## 5. 본 저장소 봉인 근거 파일 (총 21개 연구)
+- Stage 2 제로-추가파라미터 CCS 활용 검증: `results/ccs_utilization/tables/` (`ccs_r3_*`, `ccs_exp4_*`, `ccs_exp6_*`), Codex 감사 `handoff/reviews/TASK-028_ccs_audit.md` & `handoff/reports/TASK-029_ccs_analysis.md`
+- Stage 1 신규 알고리즘 & 사설 라벨 감사: `results/equiv_untie_maml/tables/` (`ablation_private_label_*`, `untie_maml_vs_ucb_*`, `untie_maml_selfplay_*`), Codex 감사 `handoff/reviews/TASK-026_equiv_untie_audit.md` & `handoff/reports/TASK-027_equiv_untie_analysis.md`, 참고문헌 `docs/REFERENCES.md` (48편)
 - 후보 2 & 2×2 기전 절개: `results/equiv_maml_ablation/tables/` (`equiv_maml_*`, `equiv_mechanism_ablation_*`)
 - 외부 리뷰 잔여 보강 4종: `results/review_reinforcements/tables/` (`layer2_r3_*`, `layer2_exp6_*`, `exp6_prior_vs_adapt_summary.csv`, `unified_voi_eta_table.csv`, `exp4_same_replay_audit.csv`)
 - 교차 브리지: `results/forced_bridge/tables/` (`exp3b_forced_symmetry_*`, `r3_forced_probe_*`, `similarity_lambda_*`)

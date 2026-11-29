@@ -1,0 +1,9 @@
+track,family,metric,contrast,mean_difference,bootstrap_ci_low,bootstrap_ci_high,t_ci_low,t_ci_high,t_df,t_critical,positive_seeds,negative_seeds,tie_seeds,sign_count,verdict,independent_unit
+exp6a,trust_ladder,total_return,exp6_ccs_difftd - exp6_vanilla,-0.06757812500000027,-0.6521533203125004,0.4611884765624997,-0.8767594293775718,0.7416031793775713,4,2.776445105,2,2,1,2/5,INCONCLUSIVE,training_seed
+exp6a,trust_ladder,total_return,exp6_ccs_mi - exp6_vanilla,0.34707031249999976,-0.7307500000000007,1.609857421875,-1.4154528587494863,2.109593483749486,4,2.776445105,2,3,0,2/5,INCONCLUSIVE,training_seed
+exp6a,trust_ladder,total_return,exp6_ccs_difftd - exp6_aux_yr,0.4294531250000001,-0.3585234375000003,1.6636992187499984,-1.221975680800881,2.080881930800881,4,2.776445105,2,3,0,2/5,INCONCLUSIVE,training_seed
+exp6a,trust_ladder,total_return,exp6_ccs_mi - exp6_aux_yr,0.8441015625,-0.2891083984375003,2.1965644531249997,-1.021420882685789,2.7096240076857887,4,2.776445105,2,2,1,2/5,INCONCLUSIVE,training_seed
+exp6a,stag_escalation,total_return,exp6_ccs_difftd - exp6_vanilla,0.3243750000000001,-0.20836328124999995,1.1789062500000003,-0.8269641499574034,1.4757141499574036,4,2.776445105,2,2,1,2/5,INCONCLUSIVE,training_seed
+exp6a,stag_escalation,total_return,exp6_ccs_mi - exp6_vanilla,0.7601562499999999,-0.12210937499999992,2.4460195312499984,-1.466364018275992,2.986676518275992,4,2.776445105,2,2,1,2/5,INCONCLUSIVE,training_seed
+exp6a,stag_escalation,total_return,exp6_ccs_difftd - exp6_aux_yr,-0.0773437499999999,-2.6550937499999994,2.451109374999999,-3.978890391351466,3.8242028913514665,4,2.776445105,2,2,1,2/5,INCONCLUSIVE,training_seed
+exp6a,stag_escalation,total_return,exp6_ccs_mi - exp6_aux_yr,0.35843749999999963,-2.6209921874999993,3.6539121093749976,-4.452978291231751,5.1698532912317505,4,2.776445105,2,1,2,2/5,INCONCLUSIVE,training_seed

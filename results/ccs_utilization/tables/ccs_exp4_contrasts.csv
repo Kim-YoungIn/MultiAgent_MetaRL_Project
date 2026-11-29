@@ -1,0 +1,5 @@
+track,metric,contrast,mean_difference,bootstrap_ci_low,bootstrap_ci_high,t_ci_low,t_ci_high,t_df,t_critical,positive_seeds,negative_seeds,tie_seeds,sign_count,verdict,independent_unit
+exp4_same_replay,total_return,exp4_offline_ccs_difftd - exp4_offline_vanilla,0.0,0.0,0.0,0.0,0.0,4,2.776445105,0,0,5,0/5,RESOLVED_NULL,training_seed
+exp4_same_replay,total_return,exp4_offline_ccs_difftd - exp4_offline_aux_yr,0.0,0.0,0.0,0.0,0.0,4,2.776445105,0,0,5,0/5,RESOLVED_NULL,training_seed
+exp4_same_replay,total_return,exp4_offline_ccs_difftd_aux - exp4_offline_aux_yr,0.0,0.0,0.0,0.0,0.0,4,2.776445105,0,0,5,0/5,RESOLVED_NULL,training_seed
+exp4_same_replay,total_return,exp4_offline_ccs_difftd_aux - exp4_offline_vanilla,0.0,0.0,0.0,0.0,0.0,4,2.776445105,0,0,5,0/5,RESOLVED_NULL,training_seed

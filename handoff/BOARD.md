@@ -3,15 +3,15 @@
 - **Default Lead Agent:** `Antigravity-Gemini` (`GEMINI.md`) — sole writer of `docs/SPEC.md`, `PROGRESS.md`, `handoff/BOARD.md`, sealed `results/`, git commits/merges/pushes.
 - **Antigravity-Claude Collaborator:** `CLAUDE.md` — active roles `claude_architect`, `claude_analyst` *(writing roles deferred until teammate sync)*.
 - **Codex CLI Collaborators:** `.codex/agents/{research_critic, results_analyst, validator, experiment_worker}.toml` (Tier 1 `gpt-6.1-terra/medium`, Tier 2 `gpt-6.1-sol/medium`).
-- **Token Rule:** Read `handoff/context_pack_slim.md` (~20 KB) + `handoff/reports/JOINT_TEAM_RESEARCH_BRIEFING.md` + compact `results/*/tables/*.csv` first; skip `runs/` & full `summary.json`; keep reports `<= 120` lines.
+- **Token Rule:** Read `handoff/context_pack_slim.md` (~24 KB) + `handoff/reports/JOINT_TEAM_RESEARCH_BRIEFING.md` + compact `results/*/tables/*.csv` first; skip `runs/` & full `summary.json`; keep reports `<= 120` lines.
 
-## Active Task Queue (Joint Integration & Deliverables Phase)
+## Active Task Queue
 
 | Task ID | Agent | Role | Status | Brief | Allowed Write Paths | Expected Report |
 |---|---|---|---|---|---|---|
-| *(empty — ready for joint `memory-MARL` figure/report/slide tasks after teammate sync)* | — | — | — | — | — | — |
+| *(empty)* | — | — | — | — | — | — |
 
-## Completed & Sealed Task Archive (`TASK-001`–`TASK-025`, all `REVIEWED`)
+## Completed & Sealed Task Archive (`TASK-001`–`TASK-029`, all `REVIEWED`)
 
 | Milestone Phase | Tasks | Sealed Outputs (in `results/` & git history) |
 |---|---|---|
@@ -20,6 +20,8 @@
 | 10-Seed, Matched Online & D-031 | `TASK-016`–`TASK-018` | `p3_u4_r3` (R3 N=10, PPO 691k, U4), `exp6c_matched` (U2 SARSA), `exp3b_d031_n10` |
 | Higher-Order Bilevel, Forensics & MAML | `TASK-019`–`TASK-022` | `u3_bilevel_aux` (FD `<= 4.41e-6`), `forensic_audit`, `u3b_maml_vs_incontext` (FD `5.00e-10`) |
 | Cross-Project Bridges & Reinforcements | `TASK-023`–`TASK-025` | `forced_bridge`, `equiv_maml_ablation` (FD `3.60e-10`, 2×2 dissection), `review_reinforcements` (Layer 2, trajectories, VoI $\eta$, Exp 4 same-replay) |
+| Stage 1 Novel Algorithm (`Equiv-Untie MAML2`) | `TASK-026`–`TASK-027` | `equiv_untie_maml` (Part A private-label 2×2 audit + Part B `equiv_untie_maml2` / `equiv_untie_head_maml2` / `slot_unshared_maml2`, float64 FD `<1e-7`, Opponent-Restored CRN) |
+| Stage 2 Zero-Extra-Param CCS Utilization | `TASK-028`–`TASK-029` | `ccs_utilization` (Track 1 `R3` DRQN/PPO + Layer 2 `oracle_dp`, Track 2 `Exp 4` identical-SHA offline replay, Track 3 `Exp 6A` `F1`/`F3` safety control) |
 
 ## Lead-Owned Protected Paths (Never Modified by Collaborators)
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/SPEC.md`, `PROGRESS.md`, `handoff/BOARD.md`

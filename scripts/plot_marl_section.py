@@ -1,4 +1,4 @@
-"""Render the multi-agent handoff figures from sealed aggregate tables."""
+"""Render the multi-agent report figures from sealed aggregate tables."""
 import csv
 from pathlib import Path
 import matplotlib
@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'handoff/marl_section/figures'
+OUT = ROOT / 'report/figures'
 COLORS = ['#C44E34', '#2E6B9E', '#6E747B', '#2F855A']
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 8, 'axes.spines.top': False,
                      'axes.spines.right': False, 'pdf.fonttype': 42})

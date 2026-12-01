@@ -1,4 +1,4 @@
-"""Artifact and evidence checks for the multi-agent report handoff."""
+"""Artifact and evidence checks for the multi-agent report section."""
 import csv
 import os
 from pathlib import Path
@@ -8,8 +8,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTION = ROOT / 'handoff/marl_section/section.tex'
-BIB = ROOT / 'handoff/marl_section/references_ma.bib'
+SECTION = ROOT / 'report/section.tex'
+BIB = ROOT / 'report/references_ma.bib'
 
 def row(path, **filters):
     with (ROOT / path).open(newline='') as f:

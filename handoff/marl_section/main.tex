@@ -1,0 +1,28 @@
+\documentclass{article}
+
+% Standalone NeurIPS 2023 preview wrapper for the independent Multi-Agent section.
+% Upload this folder (`handoff/marl_section/`) directly to Overleaf to compile.
+\usepackage{neurips_2023}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\begin{document}
+
+% Match section numbering when placed after the single-agent section (Section 1).
+\phantomsection\refstepcounter{section}\label{sec:single-agent}
+
+\input{section}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references_ma}
+
+\end{document}

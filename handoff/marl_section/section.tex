@@ -1,0 +1,47 @@
+\section{Multi-Agent Exploration and Adaptation}
+\label{sec:multi-agent}
+
+\paragraph{Multi-agent repeated games and active-probing controls.}
+Recurrent meta-learning can in principle acquire an exploration strategy across games \citep{ma_duan2016}, but opponent adaptation complicates attribution \citep{ma_foerster2018}. In earlier 96-turn panels, the meta-learned policy improved mean return by 0.45 while reducing the median by 0.14 and losing to UCB; only 6 of 96 pairs required a different opening move, and counterpart return increased by 0.37. We therefore study matched delayed-response games with passive revelation (R0), one-step probing (R1), or adaptive two-step probing (R3), verified by exact dynamic programming. We also examine a three-tier barrier task, ordinal trust-ladder and stag-escalation games, and symmetric four-action games. The delayed-response opponents are fixed; learning-partner and self-play results are separate.
+
+\paragraph{Active probing versus experience utilization.}
+Table~\ref{tab:ma} and Figure~\ref{fig:ma-explore} distinguish information acquisition from its use \citep{ma_liu2021}. In R3, off-policy recurrent Q-learning \citep{ma_hausknecht2015} with opponent-action and reward prediction, Aux\((y,r)\), achieves 17.16 versus the Bayes-optimal 17.58, realizing 96.8\% of available information value above the safe floor; UCB obtains \(-7.30\). Pure-reward recurrent Q-learning probes on 100\% of first turns, while on-policy recurrent PPO reaches the 4.80 safe floor with 0\% matching. With the same optimal four-turn prefix, Aux\((y,r)\) improves continuation by 3.16 over reward-only learning (95\% training-seed \(t\)-interval [0.15, 6.17]); the collector difference is 0.47. Thus approximately 87\% of the observed gain in this cross-evaluation concerns utilization, not a general causal fraction. In the barrier task, a non-privileged structural planner and offline recurrent Q-learning use identical hashed buffers yet attain 114.4 and 12.8, with 95\% and 0\% highest-tier unlock. Conversely, masking the first eight turns at evaluation on the same frozen checkpoint against a learning SARSA partner in stag escalation increases return from 41.46 to 55.10 (5/5 seeds); this intervention does not demonstrate learned information selection.
+
+\begin{table}[!ht]
+\centering
+\caption{R3 performance: ten training seeds for recurrent Q-learning; PPO uses five. Total return includes probing costs. Continuation follows a fixed optimal four-turn prefix and excludes its reward.}
+\label{tab:ma}
+\begin{tabular}{lrrr}
+\toprule
+Method & Total mean & Median & Continuation \\
+\midrule
+Reward-only recurrent Q & 14.07 & 16.90 & 14.82 \\
+Aux\((y,r)\) recurrent Q & 17.15 & 16.90 & 18.04 \\
+Recurrent PPO & 4.80 & 4.80 & --- \\
+Bayes-optimal & 17.58 & 17.70 & 18.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_exploration_utilization.pdf}
+\caption{(a) Native total and fixed-prefix continuation have different reward windows; dashed and dotted lines are their respective Bayes references. (b) Information-value realization; the barrier planner and neural policy use identical replay. (c) Trust-ladder pooled episode median, total focal and counterpart return, and post-prefix costly-probe rate, under continuous and restored partners.}
+\label{fig:ma-explore}
+\end{figure}
+
+\paragraph{Beyond hand-crafted auxiliary targets and costly-probe pruning.}
+We tested learned auxiliary gating \citep{ma_veeriah2019} and parameter-free context-sensitivity losses. A one-step bilevel gate improves return over first-order cosine gating by 3.14 and increases conflicting-family gate separation thirteenfold; two-step Hessian-vector products halve outer-gradient signal-to-noise under moving targets. At ten seeds, context-sensitivity methods do not establish improvement over reward-only learning: mutual information yields 13.84 versus 14.07 and trails Aux\((y,r)\) at 17.15 beyond the 0.3 practical threshold. The combined loss yields 15.75 and lower seed standard deviation (2.19 versus 3.86), but its advantage is inconclusive. These losses leave PPO at 4.80 and identical-buffer barrier learning at 12.80. In trust ladder, DiffTD and Aux\((y,r)\) never select the highest-cost probe after the prefix, versus 11.1\% for reward-only and 14.7\% for mutual information. Abandoning threshold-three cooperators (0\% unlock) is offset by savings against threshold-four non-cooperators: mean return stays near 26.1, while the pooled median falls from 17.15 to 6.30 and counterpart return from 57.7 to 38.4. Restoring partner state after turn eight preserves the post-prefix counterpart gap (\(-16.05\) to \(-15.61\)); five-seed intervals are inconclusive. The pattern is consistent with policy-level pruning, while partner state also affects absolute return.
+
+\paragraph{Task diversity, factored slots, and private-label conventions.}
+With exposure per family matched, four rather than two training families improve return by 2.73--3.27 against UCB and self-play welfare by 3.47--5.07; distribution match produces larger differences of 9.56 and 13.59. One unseen-family interval includes zero. Along a Stag-Hunt to Chicken interpolation, self-play rankings invert after the Nash transition (33.38 versus 6.88 welfare; Figure~\ref{fig:ma-symmetry}a). Factored per-action memory with relational pooling improves unseen-family transfer by 5.90 over state-matched augmented one-hot encoding. Strict permutation weight sharing \citep{ma_kirsch2022} cuts parameters fourfold; in the architecture comparison shared-label self-play welfare is 19.39 versus 29.46 for unshared slots. Independent partner labels \citep{ma_hu2020} expose residual conventions: a ten-seed one-hot comparison falls from 25.87 to 6.93; in a five-seed architecture ablation, unshared slots fall from 29.46 to 16.67, whereas equivariant variants achieve 22.41--26.46; a one-turn coordination cue reaches 52.80 of 52.80. Cross-seed self-play pairs overlap, so their nominal intervals are descriptive.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_symmetry_untie.pdf}
+\caption{(a) Welfare along the game interpolation. (b) Architecture ablation under shared and independently permuted partner labels. (c) Query welfare after \(K\) support episodes, including private-label adaptation. Self-play uses overlapping cross-seed pairs.}
+\label{fig:ma-symmetry}
+\end{figure}
+
+\paragraph{Inner-loop symmetry breaking and adaptation boundaries.}
+Second-order gradient adaptation \citep{ma_finn2017} with strict equivariance remains near 13.32--13.25 self-play welfare. Equiv-Untie MAML2 releases slot or head weights only during inner-loop SGD, without extra outer parameters; float64 finite-difference error is below \(10^{-7}\). Against UCB, improvements over strict equivariance are 1.74 at \(K=1\) and 2.74 at \(K=4\) on unseen parameters, and 2.00 at \(K=8\) on unseen families (5/5 seeds). In shared-label self-play, untying the head raises welfare from 11.60 to 20.08 at \(K=4\), and gives a 5.73 advantage at \(K=8\), matching a fourfold larger unshared model. All variants trail UCB self-play; private-label adaptation degrades with further updates, with slot-untied welfare 1.20/1.43 and head-untied welfare 7.85/4.84 at \(K=4/8\). Under observation noise \(d=0.6\), noise-matched training recovers 20.53 return, with reward-channel ablation reducing post-error switching by 30.7 percentage points. Against learning SARSA partners, 94.0\% of trust-ladder return is prior-achievable, whereas within-episode adaptation adds 9.67/20.30 in stag escalation. As in Section~\ref{sec:single-agent}, adaptation depends on both the information available and its reliable use under distribution shift.
